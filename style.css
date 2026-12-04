@@ -48,3 +48,6 @@ button.b:disabled{opacity:.45}
 .miss{background:#fcd9d6;color:var(--bad);border-radius:6px;padding:0 3px}
 .rc.playing{background:#fff4cc}
 textarea{width:100%;font:inherit;font-size:1.1rem;padding:10px;border:1px solid var(--line);border-radius:10px}
+.tabs{margin-bottom:10px}
+.chat{height:55vh;overflow-y:auto;background:#fff;border:1px solid #e3e8e3;border-radius:12px;padding:8px;margin:8px 0}.msg{padding:6px 4px;border-bottom:1px solid #f0f3f0}.msg small{color:#777}.msg div{word-break:break-word}.del{border:0;background:#fbe4e4;color:#b00;border-radius:6px;padding:2px 8px;font:inherit;font-size:12px}.chatf{display:flex;gap:6px}.chatf input{flex:1;margin:0}.row.mine{background:#e9f5ec}.row b{margin-inline-start:auto;padding:0 10px}.plan{margin:8px 0}.plan label{display:block;margin:8px 0}.plan input{width:100%}
+.row .nm small{display:block;color:#777;font-size:.8rem}

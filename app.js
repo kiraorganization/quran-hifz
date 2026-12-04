@@ -16,6 +16,7 @@
 
   var IDX = [[1,"سُورَةُ ٱلْفَاتِحَةِ","Al-Faatiha",7,"Meccan"],[2,"سُورَةُ البَقَرَةِ","Al-Baqara",286,"Medinan"],[3,"سُورَةُ آلِ عِمۡرَانَ","Aal-i-Imraan",200,"Medinan"],[4,"سُورَةُ النِّسَاءِ","An-Nisaa",176,"Medinan"],[5,"سُورَةُ المَائـِدَةِ","Al-Maaida",120,"Medinan"],[6,"سُورَةُ الأَنۡعَامِ","Al-An'aam",165,"Meccan"],[7,"سُورَةُ الأَعۡرَافِ","Al-A'raaf",206,"Meccan"],[8,"سُورَةُ الأَنفَالِ","Al-Anfaal",75,"Medinan"],[9,"سُورَةُ التَّوۡبَةِ","At-Tawba",129,"Medinan"],[10,"سُورَةُ يُونُسَ","Yunus",109,"Meccan"],[11,"سُورَةُ هُودٍ","Hud",123,"Meccan"],[12,"سُورَةُ يُوسُفَ","Yusuf",111,"Meccan"],[13,"سُورَةُ الرَّعۡدِ","Ar-Ra'd",43,"Medinan"],[14,"سُورَةُ إِبۡرَاهِيمَ","Ibrahim",52,"Meccan"],[15,"سُورَةُ الحِجۡرِ","Al-Hijr",99,"Meccan"],[16,"سُورَةُ النَّحۡلِ","An-Nahl",128,"Meccan"],[17,"سُورَةُ الإِسۡرَاءِ","Al-Israa",111,"Meccan"],[18,"سُورَةُ الكَهۡفِ","Al-Kahf",110,"Meccan"],[19,"سُورَةُ مَرۡيَمَ","Maryam",98,"Meccan"],[20,"سُورَةُ طه","Taa-Haa",135,"Meccan"],[21,"سُورَةُ الأَنبِيَاءِ","Al-Anbiyaa",112,"Meccan"],[22,"سُورَةُ الحَجِّ","Al-Hajj",78,"Medinan"],[23,"سُورَةُ المُؤۡمِنُونَ","Al-Muminoon",118,"Meccan"],[24,"سُورَةُ النُّورِ","An-Noor",64,"Medinan"],[25,"سُورَةُ الفُرۡقَانِ","Al-Furqaan",77,"Meccan"],[26,"سُورَةُ الشُّعَرَاءِ","Ash-Shu'araa",227,"Meccan"],[27,"سُورَةُ النَّمۡلِ","An-Naml",93,"Meccan"],[28,"سُورَةُ القَصَصِ","Al-Qasas",88,"Meccan"],[29,"سُورَةُ العَنكَبُوتِ","Al-Ankaboot",69,"Meccan"],[30,"سُورَةُ الرُّومِ","Ar-Room",60,"Meccan"],[31,"سُورَةُ لُقۡمَانَ","Luqman",34,"Meccan"],[32,"سُورَةُ السَّجۡدَةِ","As-Sajda",30,"Meccan"],[33,"سُورَةُ الأَحۡزَابِ","Al-Ahzaab",73,"Medinan"],[34,"سُورَةُ سَبَإٍ","Saba",54,"Meccan"],[35,"سُورَةُ فَاطِرٍ","Faatir",45,"Meccan"],[36,"سُورَةُ يسٓ","Yaseen",83,"Meccan"],[37,"سُورَةُ الصَّافَّاتِ","As-Saaffaat",182,"Meccan"],[38,"سُورَةُ صٓ","Saad",88,"Meccan"],[39,"سُورَةُ الزُّمَرِ","Az-Zumar",75,"Meccan"],[40,"سُورَةُ غَافِرٍ","Ghafir",85,"Meccan"],[41,"سُورَةُ فُصِّلَتۡ","Fussilat",54,"Meccan"],[42,"سُورَةُ الشُّورَىٰ","Ash-Shura",53,"Meccan"],[43,"سُورَةُ الزُّخۡرُفِ","Az-Zukhruf",89,"Meccan"],[44,"سُورَةُ الدُّخَانِ","Ad-Dukhaan",59,"Meccan"],[45,"سُورَةُ الجَاثِيَةِ","Al-Jaathiya",37,"Meccan"],[46,"سُورَةُ الأَحۡقَافِ","Al-Ahqaf",35,"Meccan"],[47,"سُورَةُ مُحَمَّدٍ","Muhammad",38,"Medinan"],[48,"سُورَةُ الفَتۡحِ","Al-Fath",29,"Medinan"],[49,"سُورَةُ الحُجُرَاتِ","Al-Hujuraat",18,"Medinan"],[50,"سُورَةُ قٓ","Qaaf",45,"Meccan"],[51,"سُورَةُ الذَّارِيَاتِ","Adh-Dhaariyat",60,"Meccan"],[52,"سُورَةُ الطُّورِ","At-Tur",49,"Meccan"],[53,"سُورَةُ النَّجۡمِ","An-Najm",62,"Meccan"],[54,"سُورَةُ القَمَرِ","Al-Qamar",55,"Meccan"],[55,"سُورَةُ الرَّحۡمَٰن","Ar-Rahmaan",78,"Medinan"],[56,"سُورَةُ الوَاقِعَةِ","Al-Waaqia",96,"Meccan"],[57,"سُورَةُ الحَدِيدِ","Al-Hadid",29,"Medinan"],[58,"سُورَةُ المُجَادلَةِ","Al-Mujaadila",22,"Medinan"],[59,"سُورَةُ الحَشۡرِ","Al-Hashr",24,"Medinan"],[60,"سُورَةُ المُمۡتَحنَةِ","Al-Mumtahana",13,"Medinan"],[61,"سُورَةُ الصَّفِّ","As-Saff",14,"Medinan"],[62,"سُورَةُ الجُمُعَةِ","Al-Jumu'a",11,"Medinan"],[63,"سُورَةُ المُنَافِقُونَ","Al-Munaafiqoon",11,"Medinan"],[64,"سُورَةُ التَّغَابُنِ","At-Taghaabun",18,"Medinan"],[65,"سُورَةُ الطَّلَاقِ","At-Talaaq",12,"Medinan"],[66,"سُورَةُ التَّحۡرِيمِ","At-Tahrim",12,"Medinan"],[67,"سُورَةُ المُلۡكِ","Al-Mulk",30,"Meccan"],[68,"سُورَةُ القَلَمِ","Al-Qalam",52,"Meccan"],[69,"سُورَةُ الحَاقَّةِ","Al-Haaqqa",52,"Meccan"],[70,"سُورَةُ المَعَارِجِ","Al-Ma'aarij",44,"Meccan"],[71,"سُورَةُ نُوحٍ","Nooh",28,"Meccan"],[72,"سُورَةُ الجِنِّ","Al-Jinn",28,"Meccan"],[73,"سُورَةُ المُزَّمِّلِ","Al-Muzzammil",20,"Meccan"],[74,"سُورَةُ المُدَّثِّرِ","Al-Muddaththir",56,"Meccan"],[75,"سُورَةُ القِيَامَةِ","Al-Qiyaama",40,"Meccan"],[76,"سُورَةُ الإِنسَانِ","Al-Insaan",31,"Medinan"],[77,"سُورَةُ المُرۡسَلَاتِ","Al-Mursalaat",50,"Meccan"],[78,"سُورَةُ النَّبَإِ","An-Naba",40,"Meccan"],[79,"سُورَةُ النَّازِعَاتِ","An-Naazi'aat",46,"Meccan"],[80,"سُورَةُ عَبَسَ","Abasa",42,"Meccan"],[81,"سُورَةُ التَّكۡوِيرِ","At-Takwir",29,"Meccan"],[82,"سُورَةُ الانفِطَارِ","Al-Infitaar",19,"Meccan"],[83,"سُورَةُ المُطَفِّفِينَ","Al-Mutaffifin",36,"Meccan"],[84,"سُورَةُ الانشِقَاقِ","Al-Inshiqaaq",25,"Meccan"],[85,"سُورَةُ البُرُوجِ","Al-Burooj",22,"Meccan"],[86,"سُورَةُ الطَّارِقِ","At-Taariq",17,"Meccan"],[87,"سُورَةُ الأَعۡلَىٰ","Al-A'laa",19,"Meccan"],[88,"سُورَةُ الغَاشِيَةِ","Al-Ghaashiya",26,"Meccan"],[89,"سُورَةُ الفَجۡرِ","Al-Fajr",30,"Meccan"],[90,"سُورَةُ البَلَدِ","Al-Balad",20,"Meccan"],[91,"سُورَةُ الشَّمۡسِ","Ash-Shams",15,"Meccan"],[92,"سُورَةُ اللَّيۡلِ","Al-Lail",21,"Meccan"],[93,"سُورَةُ الضُّحَىٰ","Ad-Dhuhaa",11,"Meccan"],[94,"سُورَةُ الشَّرۡحِ","Ash-Sharh",8,"Meccan"],[95,"سُورَةُ التِّينِ","At-Tin",8,"Meccan"],[96,"سُورَةُ العَلَقِ","Al-Alaq",19,"Meccan"],[97,"سُورَةُ القَدۡرِ","Al-Qadr",5,"Meccan"],[98,"سُورَةُ البَيِّنَةِ","Al-Bayyina",8,"Medinan"],[99,"سُورَةُ الزَّلۡزَلَةِ","Az-Zalzala",8,"Medinan"],[100,"سُورَةُ العَادِيَاتِ","Al-Aadiyaat",11,"Meccan"],[101,"سُورَةُ القَارِعَةِ","Al-Qaari'a",11,"Meccan"],[102,"سُورَةُ التَّكَاثُرِ","At-Takaathur",8,"Meccan"],[103,"سُورَةُ العَصۡرِ","Al-Asr",3,"Meccan"],[104,"سُورَةُ الهُمَزَةِ","Al-Humaza",9,"Meccan"],[105,"سُورَةُ الفِيلِ","Al-Fil",5,"Meccan"],[106,"سُورَةُ قُرَيۡشٍ","Quraish",4,"Meccan"],[107,"سُورَةُ المَاعُونِ","Al-Maa'un",7,"Meccan"],[108,"سُورَةُ الكَوۡثَرِ","Al-Kawthar",3,"Meccan"],[109,"سُورَةُ الكَافِرُونَ","Al-Kaafiroon",6,"Meccan"],[110,"سُورَةُ النَّصۡرِ","An-Nasr",3,"Medinan"],[111,"سُورَةُ المَسَدِ","Al-Masad",5,"Meccan"],[112,"سُورَةُ الإِخۡلَاصِ","Al-Ikhlaas",4,"Meccan"],[113,"سُورَةُ الفَلَقِ","Al-Falaq",5,"Meccan"],[114,"سُورَةُ النَّاسِ","An-Naas",6,"Meccan"]];
   var WHERE = [0, 1, 2, 3, 4, 5, 6, 6, 7, 7, 8, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 11, 11, 11, 11, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18];
+
   var SZ = [198763, 31527103, 17650648, 18636614, 13716435, 14795122, 16178524, 5834543, 12173601, 8238210, 8671184, 8188675, 4125249, 4083245, 3198731, 8716907, 8020871, 8343892, 5142891, 6913777, 6125686, 6618998, 5657593, 6577254, 4111832, 6173026, 5688129, 6327567, 4430612, 3747401, 2402365, 1712452, 6038695, 3996249, 3511860, 3411704, 4610964, 3723676, 5618178, 5511990, 3900622, 4080275, 4067252, 1897888, 2306410, 2922143, 2663896, 2723854, 1673322, 1791047, 1817047, 1586557, 1666373, 1777428, 2084869, 2142371, 2678267, 1243140, 2189065, 1745185, 1076675, 797572, 909008, 1205212, 1380300, 1242759, 1558865, 1572094, 1509189, 1294640, 1248334, 1425920, 1139456, 1503154, 961732, 1501911, 1186853, 1075909, 1165407, 924772, 367093, 506968, 1056138, 350538, 646927, 427513, 479516, 585373, 847185, 508107, 404904, 523941, 289785, 196222, 225705, 472629, 175247, 522696, 253925, 271158, 263134, 223615, 115937, 247173, 166743, 143316, 194918, 276474, 168649, 138510, 137088, 95238, 136033, 177220];
   var SZ_ALL = SZ.reduce(function (a, b) { return a + b; }, 0);
   var chunks = {};
@@ -48,7 +49,7 @@
 
   var micLogLines = [];
   function micLog(t) { micLogLines.push(t); if (micLogLines.length > 6) micLogLines.shift(); var e = document.getElementById('micstat'); if (e) e.textContent = micLogLines.join(' › '); }
-  var examBlur = false; // يفضل طول الجلسة
+  var examBlur = true; // يفضل طول الجلسة
   var micBusy = false;      // المايك شغال
   var audioBusy = false;    // تلاوة شغالة
 
@@ -174,14 +175,87 @@
     });
   }
 
+
+  /* ===== الترتيب والشات (خادم مجاني) ===== */
+  var API = 'https://hifz-api.smartalarm-kira.workers.dev';
+  var LSG = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var LSS = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  function myUid() { var u = LSG('hifz.uid'); if (!u || !/^[a-f0-9]{24,64}$/.test(u)) { var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); u = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); LSS('hifz.uid', u); } return u; }
+  function myNick() { return LSG('hifz.nick') || ''; }
+  function api(path, opt) {
+    opt = opt || {}; var ctl = window.AbortController ? new AbortController() : null; var to = setTimeout(function () { ctl && ctl.abort(); }, 9000);
+    var h = { 'content-type': 'application/json' }; if (opt.admin) h['x-admin-key'] = opt.admin;
+    return fetch(API + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, signal: ctl ? ctl.signal : undefined }).then(function (r) { clearTimeout(to); return r.json().then(function (j) { j.__s = r.status; return j; }); }, function (e) { clearTimeout(to); return { error: 'net', __s: 0 }; });
+  }
+  var NERR = { net: 'مفيش اتصال بالخادم دلوقتي. باقي التطبيق شغال عادي.', slow_down: 'براحة شوية، استنى ثواني.', nick_taken: 'الاسم ده واخده حد. اختار اسم تاني.', bad_nick: 'الاسم لازم يكون من ٢ لـ ٢٠ حرف (عربي أو إنجليزي أو أرقام).', not_registered: 'سجّل اسمك الأول.', empty: 'اكتب رسالة.', server: 'الخادم مشغول، جرّب كمان شوية.' };
+  function nerr(j) { return NERR[j && j.error] || 'حصل خطأ، جرّب تاني.'; }
+  function register(nick) { return api('/register', { method: 'POST', body: { uid: myUid(), nick: nick } }).then(function (j) { if (j.ok) LSS('hifz.nick', j.nick); return j; }); }
+  function nickForm(onOk) {
+    var d = el('<div class="card"><b>اختار اسم للترتيب والشات</b><p class="note">من غير تليفون ولا إيميل. الاسم بس.</p><input id="nk" maxlength="20" placeholder="الاسم (٢ لـ ٢٠ حرف)" autocomplete="off"><div class="btns"><button class="b pri" id="nkb">تسجيل</button></div><p class="status info" id="nks"></p></div>');
+    app.appendChild(d);
+    d.querySelector('#nkb').onclick = function () { var v = d.querySelector('#nk').value.trim(), m = d.querySelector('#nks'); m.className = 'status info'; m.textContent = 'ثانية…'; register(v).then(function (j) { if (j.ok) { d.remove(); onOk(); } else { m.className = 'status bad'; m.textContent = nerr(j); } }); };
+  }
+  function submitScore(n, nums, cb) {
+    if (!myNick() || !nums.length) return cb && cb(null);
+    api('/score', { method: 'POST', body: { uid: myUid(), surah: n, ayahs: nums } }).then(function (j) { cb && cb(j); });
+  }
+  function viewRank() {
+    head('الترتيب العام', true);
+    app.innerHTML = '<p class="status info" id="rk">بحمّل الترتيب…</p><div id="rkb"></div>';
+    function draw() {
+      api('/top?uid=' + myUid()).then(function (j) {
+        var m = $('rk'); if (!m) return;
+        if (!j.top) { m.className = 'status bad'; m.textContent = nerr(j); return; }
+        m.className = 'note'; m.textContent = 'النقاط = عدد الآيات المختلفة اللي عدّت الامتحان. أعلى ١٠٠.';
+        var me = j.me, h = '';
+        if (me) h += '<div class="card score"><div>ترتيبك</div><div class="big">' + (me.rank ? ar(me.rank) : '—') + '</div><div>' + esc(me.nick) + ' • ' + ar(me.points) + ' نقطة</div></div>';
+        h += '<div class="list">' + j.top.map(function (r) { return '<div class="row' + (me && r.nick === me.nick ? ' mine' : '') + '"><span class="num">' + ar(r.rank) + '</span><span class="nm">' + esc(r.nick) + '<small>' + ar(r.exams) + ' امتحان</small></span><b>' + ar(r.points) + '</b></div>'; }).join('') + '</div>';
+        if (!j.top.length) h += '<p class="note">لسه مفيش حد. اعدّي امتحان وكون أول واحد.</p>';
+        $('rkb').innerHTML = h;
+        if (!myNick() || !me) { nickForm(draw); }
+      });
+    }
+    draw();
+  }
+  var chatTimer = null;
+  function stopChat() { if (chatTimer) { clearInterval(chatTimer); chatTimer = null; } }
+  function viewChat() {
+    head('الشات العام', true);
+    var admin = LSG('hifz.admin') || '', last = 0, taps = 0, tt = 0;
+    app.innerHTML = '<p class="status info" id="cs">بحمّل الرسائل…</p><div class="chat" id="cl"></div><div id="cf"></div>';
+    titleEl.onclick = function () { var t = Date.now(); taps = t - tt < 800 ? taps + 1 : 1; tt = t; if (taps >= 5) { taps = 0; var k = prompt('مفتاح الأدمن'); if (k) api('/admin/check', { admin: k }).then(function (j) { if (j.admin) { admin = k; LSS('hifz.admin', k); $('cs').className = 'status ok'; $('cs').textContent = 'وضع الأدمن شغّال: تقدر تمسح أي رسالة.'; $('cl').innerHTML = ''; last = 0; pull(); } else alert('المفتاح غلط'); }); } };
+    function line(m) { return '<div class="msg" data-id="' + m.id + '"><b>' + esc(m.nick) + '</b> <small>' + new Date(m.ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + '</small>' + (admin ? ' <button class="del" data-del="' + m.id + '">مسح</button>' : '') + '<div>' + esc(m.body) + '</div></div>'; }
+    function pull() {
+      api('/chat?after=' + last).then(function (j) {
+        var cs = $('cs'); if (!cs) return;
+        if (!j.messages) { cs.className = 'status bad'; cs.textContent = nerr(j); return; }
+        if (cs.className.indexOf('bad') >= 0 || cs.textContent.indexOf('بحمّل') >= 0) { cs.className = 'note'; cs.textContent = 'غرفة واحدة للكل. اتأدب والرسالة لحد ٢٠٠ حرف.'; }
+        var cl = $('cl'), near = cl.scrollHeight - cl.scrollTop - cl.clientHeight < 80;
+        j.messages.forEach(function (m) { if (m.id > last) { last = m.id; cl.insertAdjacentHTML('beforeend', line(m)); } });
+        if (near || j.messages.length) cl.scrollTop = cl.scrollHeight;
+      });
+    }
+    $('cl').onclick = function (e) { var b = e.target.closest && e.target.closest('[data-del]'); if (!b) return; api('/chat/' + b.getAttribute('data-del'), { method: 'DELETE', admin: admin }).then(function (j) { if (j.ok) { var m = b.closest('.msg'); m && m.remove(); } else { $('cs').className = 'status bad'; $('cs').textContent = 'مقدرتش أمسح.'; } }); };
+    function form() {
+      var cf = $('cf'); if (!cf) return;
+      if (!myNick()) { cf.innerHTML = ''; nickForm(function () { form(); }); return; }
+      cf.innerHTML = '<div class="chatf"><input id="cm" maxlength="200" placeholder="اكتب رسالة باسم ' + esc(myNick()) + '" autocomplete="off"><button class="b pri" id="cb">إرسال</button></div>';
+      function send() { var v = $('cm').value.trim(); if (!v) return; $('cb').disabled = true; api('/chat', { method: 'POST', body: { uid: myUid(), body: v } }).then(function (j) { var b = $('cb'); if (!b) return; b.disabled = false; if (j.ok) { $('cm').value = ''; pull(); } else { $('cs').className = 'status bad'; $('cs').textContent = nerr(j); } }); }
+      $('cb').onclick = send; $('cm').onkeydown = function (e) { if (e.key === 'Enter') send(); };
+    }
+    form(); pull(); stopChat(); chatTimer = setInterval(function () { if (document.hidden) return; pull(); }, 8000);
+  }
+
   /* ===== التنقل ===== */
   function route() {
-    stopAudio('nav'); if (curListener) { curListener.abort(); curListener = null; } micBusy = false; if (window.AndroidSpeech && window.AndroidSpeech.muteBeep) { try { window.AndroidSpeech.muteBeep(false); } catch (e) {} }
+    stopChat(); titleEl.onclick = null; stopAudio('nav'); if (curListener) { curListener.abort(); curListener = null; } micBusy = false; if (window.AndroidSpeech && window.AndroidSpeech.muteBeep) { try { window.AndroidSpeech.muteBeep(false); } catch (e) {} }
     var h = location.hash.replace(/^#\/?/, '').split('/');
     if (h[0] === 'surah') return viewSurah(+h[1]);
     if (h[0] === 'learn') return viewLearn(+h[1], +h[2], +h[3]);
     if (h[0] === 'exam') return viewExam(+h[1], +h[2], +h[3]);
     if (h[0] === 'progress') return viewProgress();
+    if (h[0] === 'rank') return viewRank();
+    if (h[0] === 'chat') return viewChat();
     return viewHome();
   }
   var curListener = null;
@@ -193,8 +267,8 @@
   /* ===== الرئيسية ===== */
   function viewHome() {
     head('حفظ القرآن', false);
-    app.innerHTML = '<div class="card dlall" id="dlall"></div><input type="search" id="q" placeholder="ابحث عن سورة (اسم أو رقم)" autocomplete="off" style="margin-top:12px"><div class="list" id="ls"></div>';
-    renderDlAll();
+    app.innerHTML = '<div class="btns"><button class="b" id="hrank">🏆 الترتيب العام</button><button class="b" id="hchat">💬 الشات</button></div><div class="card dlall" id="dlall"></div><input type="search" id="q" placeholder="ابحث عن سورة (اسم أو رقم)" autocomplete="off" style="margin-top:12px"><div class="list" id="ls"></div>';
+    renderDlAll(); $('hrank').onclick = function () { location.hash = '#/rank'; }; $('hchat').onclick = function () { location.hash = '#/chat'; };
     getIndex().then(function (idx) {
       var ls = $('ls'), q = $('q');
       function draw() {
@@ -250,8 +324,8 @@
         '<div class="rng" style="margin-top:12px"><label>من آية<input type="number" id="f" min="1" max="' + total + '" value="1" inputmode="numeric"></label>' +
         '<label>إلى آية<input type="number" id="t" min="1" max="' + total + '" value="' + def + '" inputmode="numeric"></label></div>' +
         '<p class="note" id="msg"></p>' +
-        '<div class="btns"><button class="b pri" id="learn">احفظ</button><button class="b" id="exam">امتحان</button></div>' +
-        '<p class="note">ابدأ بالحفظ، وبعدين الامتحان: دوس على المايك مرة واحدة واقرأ كل اللي حافظه، والتصحيح بيطلع في الآخر.</p></div>' +
+        '<div class="btns"><button class="b" id="learn">قراءة وسماع</button><button class="b pri" id="exam">تسميع بالمايك</button></div>' +
+        '<p class="note">التسميع: الآيات متغطية، دوس على المايك مرة واحدة واقرأ، وكل آية بتتكشف لما تقراها صح. التصحيح الكامل في الآخر.</p></div>' +
         '<div class="card" id="aucard"></div>';
       function rng() {
         var f = Math.floor(+$('f').value), t = Math.floor(+$('t').value), m = $('msg');
@@ -294,17 +368,32 @@
 
   function bismillah(n, f) { return (f === 1 && n !== 1 && n !== 9) ? '<div class="ayah" style="padding-bottom:0">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : ''; }
 
-  /* ===== وضع الحفظ + الاستماع ===== */
+  function tabsHtml(active, n, f, t) {
+    return '<div class="tabs"><button class="' + (active === 'learn' ? 'on' : '') + '" data-go="#/learn/' + n + '/' + f + '/' + t + '">قراءة وسماع</button><button class="' + (active === 'exam' ? 'on' : '') + '" data-go="#/exam/' + n + '/' + f + '/' + t + '">تسميع بالمايك</button></div>';
+  }
+  function bindTabs() { Array.prototype.forEach.call(app.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { if (!b.classList.contains('on')) location.hash = b.getAttribute('data-go'); }; }); }
+
+
+  function repN() { var v = parseInt(LSG('hifz.rep'), 10); return v >= 1 && v <= 20 ? v : 3; }
+  function parsePlan(txt, f, t) {
+    var D = '٠١٢٣٤٥٦٧٨٩', t2 = String(txt || '').replace(/[٠-٩]/g, function (d) { return D.indexOf(d); }), out = [];
+    t2.split(/[،,\n;؛]+/).forEach(function (p) { var m = p.trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?\s*[x×*]\s*(\d+)$/i); if (!m) return; var a = +m[1], b = m[2] ? +m[2] : a, r = +m[3]; if (a > b) { var x = a; a = b; b = x; } a = Math.max(a, f); b = Math.min(b, t); if (a <= b && r >= 1 && r <= 20) out.push({ a: a, b: b, r: r }); });
+    return out;
+  }
+  /* ===== وضع القراءة والاستماع ===== */
   function viewLearn(n, f, t) {
-    head('وضع الحفظ', true);
+    head('قراءة وسماع', true);
     getSurah(n).then(function (s) {
       var list = s.ayahs.filter(function (a) { return a[0] >= f && a[0] <= t; });
       if (!list.length) return viewSurah(n);
       var hide = false;
-      app.innerHTML = '<div class="card"><b>' + esc(s.name) + '</b> <span class="note">الآيات ' + ar(f) + '–' + ar(t) + '</span>' +
-        '<div class="btns"><button class="b" id="hide">غطّي الآيات (اختبر حفظك)</button><button class="b" id="playall">▶ استمع للمدى كله</button></div></div>' +
+      app.innerHTML = tabsHtml('learn', n, f, t) + '<div class="card"><b>' + esc(s.name) + '</b> <span class="note">الآيات ' + ar(f) + '–' + ar(t) + '</span>' +
+        '<div class="btns"><button class="b" id="hide">غطّي الآيات (اختبر حفظك)</button><button class="b" id="playall">▶ استمع ' + ar(repN()) + ' مرات ثم سمّع</button></div>' +
+        '<div class="btns" id="pctl" hidden><button class="b" id="ppause">⏸ إيقاف مؤقت</button><button class="b" id="pnext">⏭ المدى اللي بعده</button><button class="b" id="pstop">■ إنهاء</button></div>' +
+        '<details class="plan"><summary>خطة التكرار (اختياري)</summary><label>عدد مرات التكرار <input type="number" id="rep" min="1" max="20" value="' + repN() + '" style="width:70px"></label><label>خطة بمدى مختلف لكل جزء، مثال: <code>١-٢×٣، ٤-٥×٢</code><input id="plan" value="' + esc(LSG('hifz.plan.' + n + '.' + f + '.' + t) || '') + '" placeholder="سيبها فاضية للتكرار التلقائي"></label></details></div>' +
         '<div class="card"><div class="mush" id="txt"></div></div><p class="status info" id="st">دوس على أي آية عشان تسمعها بصوت الشيخ البنا.</p>' +
-        '<div class="btns"><button class="b" id="done">حفظتها</button><button class="b pri" id="go">ابدأ الامتحان</button></div>';
+        '<div class="btns"><button class="b" id="done">سجّلتها محفوظة</button><button class="b pri" id="go">سمّع بالمايك</button></div>';
+      bindTabs();
       var txt = $('txt'), st = $('st'), pa = $('playall');
       txt.innerHTML = bismillah(n, f) + list.map(function (a, i) {
         return '<span class="v" data-i="' + i + '">' + esc(a[1]) + ' <span class="end">' + ar(a[0]) + '</span></span> ';
@@ -314,7 +403,7 @@
         return {
           start: function (i) { clearPlaying(); var v = txt.querySelector('[data-i="' + i + '"]'); if (!v) return; v.classList.add('playing'); v.classList.remove('hidden-ayah'); if (v.scrollIntoView) v.scrollIntoView({ block: 'center', behavior: 'smooth' }); pa.textContent = '■ إيقاف'; },
           end: function (why) {
-            clearPlaying(); pa.textContent = '▶ استمع للمدى كله';
+            clearPlaying(); pa.textContent = '▶ استمع ' + ar(repN()) + ' مرات ثم سمّع';
             if (why === 'offline') { st.className = 'status bad'; st.textContent = 'مفيش اتصال والتلاوة دي مش منزّلة. نزّل السورة وانت على إنترنت من صفحة اختيار الآيات.'; }
             else if (why === 'error') { st.className = 'status bad'; st.textContent = 'مقدرتش أشغّل التلاوة. تأكد من الاتصال أو نزّل السورة.'; }
             else if (why === 'mic') { st.className = 'status bad'; st.textContent = 'المايك شغال، وقّفه الأول.'; }
@@ -328,10 +417,32 @@
         var i = +v.getAttribute('data-i'); st.className = 'status info'; st.textContent = 'بشغّل الآية ' + ar(list[i][0]) + '…';
         playItems([[n, list[i][0]]], (function (c) { var o = cb(); return { start: function () { o.start(i); }, end: o.end }; })());
       };
+      var planUrl = null;
       pa.onclick = function () {
         if (audioBusy) { stopAudio('stop'); return; }
-        st.className = 'status info'; st.textContent = 'بشغّل المدى…';
-        playItems(list.map(function (a) { return [n, a[0]]; }), cb());
+        var rep = Math.max(1, Math.min(20, parseInt($('rep').value, 10) || 3)); LSS('hifz.rep', String(rep));
+        var ptxt = $('plan').value.trim(); LSS('hifz.plan.' + n + '.' + f + '.' + t, ptxt);
+        var segs = ptxt ? parsePlan(ptxt, f, t) : []; if (!segs.length) segs = [{ a: f, b: t, r: rep }];
+        var items = [], segStart = [];
+        segs.forEach(function (sg, si) { segStart.push(items.length); for (var k = 0; k < sg.r; k++) for (var q = sg.a; q <= sg.b; q++) items.push([n, q, si, k]); });
+        var pctl = $('pctl'), pp = $('ppause'), paused = false;
+        st.className = 'status info'; st.textContent = 'بشغّل التكرار…';
+        var okp = playItems(items, {
+          start: function (i, it) {
+            clearPlaying(); var v = txt.querySelector('[data-i="' + (it[1] - f) + '"]'); if (v) { v.classList.add('playing'); v.classList.remove('hidden-ayah'); if (v.scrollIntoView) v.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+            pa.hidden = true; pctl.hidden = false; st.className = 'status info'; st.textContent = 'الجزء ' + ar(it[2] + 1) + ' من ' + ar(segs.length) + ' • المرة ' + ar(it[3] + 1) + ' من ' + ar(segs[it[2]].r) + ' • آية ' + ar(it[1]);
+          },
+          end: function (why) {
+            clearPlaying(); pa.hidden = false; pctl.hidden = true; paused = false; pp.textContent = '⏸ إيقاف مؤقت';
+            if (why === 'done') { st.className = 'status ok'; st.textContent = 'خلص التكرار. بفتحلك التسميع…'; setTimeout(function () { if (location.hash.indexOf('#/learn/') === 0) location.hash = '#/exam/' + n + '/' + f + '/' + t; }, 900); }
+            else if (why === 'offline') { st.className = 'status bad'; st.textContent = 'مفيش اتصال والتلاوة دي مش منزّلة. نزّل السورة وانت على إنترنت من صفحة اختيار الآيات.'; }
+            else if (why === 'error') { st.className = 'status bad'; st.textContent = 'مقدرتش أشغّل التلاوة. تأكد من الاتصال أو نزّل السورة.'; }
+            else if (why === 'mic') { st.className = 'status bad'; st.textContent = 'المايك شغال، وقّفه الأول.'; }
+          }
+        });
+        pp.onclick = function () { if (!audioBusy) return; paused = !paused; if (paused) { player.pause(); pp.textContent = '▶ كمّل'; } else { var r = player.play(); if (r && r.catch) r.catch(function () {}); pp.textContent = '⏸ إيقاف مؤقت'; } };
+        $('pnext').onclick = function () { if (!audioBusy) return; var cur = items[pidx], nx = cur ? cur[2] + 1 : 0; paused = false; pp.textContent = '⏸ إيقاف مؤقت'; if (nx >= segs.length) { stopAudio('done'); } else playAt(segStart[nx]); };
+        $('pstop').onclick = function () { stopAudio('stop'); st.className = 'status info'; st.textContent = 'وقفت التكرار.'; };
       };
       $('hide').onclick = function () {
         hide = !hide; this.textContent = hide ? 'اكشف الآيات' : 'غطّي الآيات (اختبر حفظك)';
@@ -372,17 +483,18 @@
   }
 
   function viewExam(n, f, t) {
-    head('وضع الامتحان', true);
+    head('تسميع بالمايك', true);
     getSurah(n).then(function (s) {
       var list = s.ayahs.filter(function (a) { return a[0] >= f && a[0] <= t; });
       if (!list.length) return viewSurah(n);
       var shown = -1;
-      app.innerHTML = '<div class="card"><b>' + esc(s.name) + '</b> <span class="note">الآيات ' + ar(f) + '–' + ar(t) + ' (' + ar(list.length) + ' آية)</span><div class="prog"><i id="pb" style="width:0"></i></div>' +
+      app.innerHTML = tabsHtml('exam', n, f, t) + '<div class="card"><b>' + esc(s.name) + '</b> <span class="note">الآيات ' + ar(f) + '–' + ar(t) + ' (' + ar(list.length) + ' آية)</span><div class="prog"><i id="pb" style="width:0"></i></div>' +
         '<div class="btns"><button class="b" id="blurbtn"></button></div><div id="shown"></div><div class="ph" id="ph">﴿ ؟؟؟ ﴾</div><div id="blurbox" hidden></div></div>' +
         '<p class="status info" id="st"></p><div class="heard" id="heard"></div>' +
         (SR ? '<button class="mic" id="mic" aria-label="ابدأ التسجيل"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11z"/></svg></button><button class="b pri" id="stop" hidden style="display:none;margin:0 auto;min-width:200px">إنهاء وعرض النتيجة</button><p class="note" id="micstat" style="text-align:center;font-size:.8rem;word-break:break-word">جاهز</p><p class="note" id="hint" style="text-align:center">دوس على المايك مرة واحدة واقرأ كل اللي حافظه بالترتيب. مش هيوقفك لو غلطت. الآيات بتظهر وانت بتقرأ، والتصحيح في الآخر.</p>'
             : '<p class="status bad">المتصفح ده مش بيدعم التعرف على الصوت. افتح الموقع من Chrome على الأندرويد أو الكمبيوتر، أو استخدم التطبيق، أو اكتب التلاوة بالأسفل.</p>') +
         '<div class="card"><label class="note">أو اكتب (أو الصق) التلاوة كلها بدل ما تقرأها</label><textarea id="tx" rows="3" placeholder="اكتب الآيات اللي حافظها بالترتيب" autocomplete="off"></textarea><div class="btns"><button class="b" id="chk">صحّح</button></div></div>';
+      bindTabs();
       var st = $('st'), heard = $('heard'), mic = $('mic'), stopB = $('stop');
       function setSt(c, m) { st.className = 'status ' + c; st.textContent = m; }
       var lastOk = [], ov = {}, lastG = null;
@@ -438,9 +550,13 @@
           }
           h += '</div>';
         });
-        h += '</div><div class="btns"><button class="b pri" id="again">أعد الامتحان</button><button class="b" id="review">راجع في وضع الحفظ</button><button class="b" id="home">السور</button></div><p class="status info" id="rst"></p>';
+        h += '</div><div class="btns"><button class="b pri" id="again">أعد الامتحان</button><button class="b" id="review">راجع بالقراءة والسماع</button><button class="b" id="home">السور</button></div><p class="status info" id="rst"></p>';
         app.innerHTML = h;
         $('again').onclick = function () { route(); };
+        (function () { var rst0 = $('rst'), nums = g.filter(function (r) { return r.status === 'ok'; }).map(function (r) { return r.num; });
+          if (!nums.length) return;
+          if (!myNick()) { rst0.className = 'status info'; rst0.innerHTML = 'عايز نتيجتك تدخل الترتيب العام؟ <a href="#/rank">اختار اسم</a>'; return; }
+          submitScore(n, nums, function (j) { if (!j) return; rst0 = $('rst'); if (!rst0) return; if (j.ok) { rst0.className = 'status ok'; rst0.textContent = 'اتسجلت في الترتيب: ' + ar(j.points) + ' نقطة، ترتيبك ' + ar(j.rank) + (j.gain ? ' (+' + ar(j.gain) + ')' : ''); } else { rst0.className = 'status info'; rst0.textContent = j.error === 'net' ? 'النتيجة اتحفظت عندك. الترتيب محتاج إنترنت.' : nerr(j); } }); })();
         $('review').onclick = function () { location.hash = '#/learn/' + n + '/' + f + '/' + t; };
         $('home').onclick = function () { location.hash = ''; };
         $('res').onclick = function (e) {
