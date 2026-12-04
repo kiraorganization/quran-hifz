@@ -1,0 +1,66 @@
+/* مقارنة التلاوة بالنص: تطبيع عربي + تسامح بسيط */
+(function (root) {
+  function normalize(s) {
+    return (s || '')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u0640]/g, '')
+      .replace(/[\u0622\u0623\u0625\u0671\u0672\u0673]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A').replace(/\u06CC/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A')
+      .replace(/\u0621/g, '')
+      .replace(/\u06A9/g, '\u0643')
+      .replace(/[^\u0621-\u063A\u0641-\u064A\u0660-\u0669\s]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function lev(a, b) {
+    var m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      var t = prev; prev = cur; cur = t;
+    }
+    return prev[n];
+  }
+  function wordEq(a, b) {
+    if (a === b) return true;
+    var L = Math.max(a.length, b.length);
+    if (L <= 3) return false;
+    var d = lev(a, b);
+    return d <= (L <= 5 ? 1 : L <= 9 ? 2 : 3) && 1 - d / L >= 0.65;
+  }
+  // أطول تتابع مشترك على مستوى الكلمات (مع تسامح إملائي)
+  function lcs(exp, got) {
+    var m = exp.length, n = got.length, dp = [], i, j;
+    for (i = 0; i <= m; i++) { dp.push(new Array(n + 1).fill(0)); }
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
+      dp[i][j] = wordEq(exp[i - 1], got[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+    return dp[m][n];
+  }
+  function compare(expected, spoken) {
+    var exp = normalize(expected).split(' ').filter(Boolean);
+    var got = normalize(spoken).split(' ').filter(Boolean);
+    var n = exp.length;
+    if (!n) return { ok: false, matched: 0, total: 0, extra: got.length, ratio: 0 };
+    if (!got.length) return { ok: false, matched: 0, total: n, extra: 0, ratio: 0 };
+    var matched = lcs(exp, got);
+    var missing = n - matched, extra = Math.max(0, got.length - matched);
+    var allowMiss = n <= 3 ? 0 : Math.max(1, Math.round(n * 0.12));
+    var allowExtra = n <= 3 ? 1 : Math.max(2, Math.round(n * 0.2));
+    var ok = missing <= allowMiss && extra <= allowExtra;
+    // الحالة اللي المحرك فيها بيدمج كلمات أو يفصلها
+    if (!ok) {
+      var a = exp.join(''), b = got.join('');
+      var d = lev(a, b), L = Math.max(a.length, b.length);
+      if (L > 0 && d / L <= 0.12 && n > 1) ok = true;
+    }
+    return { ok: ok, matched: matched, total: n, extra: extra, ratio: matched / n };
+  }
+  var api = { normalize: normalize, compare: compare, lev: lev };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Match = api;
+})(typeof self !== 'undefined' ? self : this);
