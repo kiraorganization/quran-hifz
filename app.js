@@ -48,6 +48,7 @@
 
   var micLogLines = [];
   function micLog(t) { micLogLines.push(t); if (micLogLines.length > 6) micLogLines.shift(); var e = document.getElementById('micstat'); if (e) e.textContent = micLogLines.join(' › '); }
+  var examBlur = false; // يفضل طول الجلسة
   var micBusy = false;      // المايك شغال
   var audioBusy = false;    // تلاوة شغالة
 
@@ -377,21 +378,44 @@
       if (!list.length) return viewSurah(n);
       var shown = -1;
       app.innerHTML = '<div class="card"><b>' + esc(s.name) + '</b> <span class="note">الآيات ' + ar(f) + '–' + ar(t) + ' (' + ar(list.length) + ' آية)</span><div class="prog"><i id="pb" style="width:0"></i></div>' +
-        '<div id="shown"></div><div class="ph" id="ph">﴿ ؟؟؟ ﴾</div></div>' +
+        '<div class="btns"><button class="b" id="blurbtn"></button></div><div id="shown"></div><div class="ph" id="ph">﴿ ؟؟؟ ﴾</div><div id="blurbox" hidden></div></div>' +
         '<p class="status info" id="st"></p><div class="heard" id="heard"></div>' +
         (SR ? '<button class="mic" id="mic" aria-label="ابدأ التسجيل"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11z"/></svg></button><button class="b pri" id="stop" hidden style="display:none;margin:0 auto;min-width:200px">إنهاء وعرض النتيجة</button><p class="note" id="micstat" style="text-align:center;font-size:.8rem;word-break:break-word">جاهز</p><p class="note" id="hint" style="text-align:center">دوس على المايك مرة واحدة واقرأ كل اللي حافظه بالترتيب. مش هيوقفك لو غلطت. الآيات بتظهر وانت بتقرأ، والتصحيح في الآخر.</p>'
             : '<p class="status bad">المتصفح ده مش بيدعم التعرف على الصوت. افتح الموقع من Chrome على الأندرويد أو الكمبيوتر، أو استخدم التطبيق، أو اكتب التلاوة بالأسفل.</p>') +
         '<div class="card"><label class="note">أو اكتب (أو الصق) التلاوة كلها بدل ما تقرأها</label><textarea id="tx" rows="3" placeholder="اكتب الآيات اللي حافظها بالترتيب" autocomplete="off"></textarea><div class="btns"><button class="b" id="chk">صحّح</button></div></div>';
       var st = $('st'), heard = $('heard'), mic = $('mic'), stopB = $('stop');
       function setSt(c, m) { st.className = 'status ' + c; st.textContent = m; }
-      function reveal(g) {
-        var okIdx = []; g.forEach(function (r, i) { if (r.status === 'ok') okIdx.push(i); });
-        var key = okIdx.join(',');
-        if (key === shown) return; shown = key;
-        $('shown').innerHTML = okIdx.map(function (i) { return '<div class="ayah revealed">' + esc(list[i][1]) + ' <span class="end">' + ar(list[i][0]) + '</span></div>'; }).join('');
-        $('pb').style.width = (okIdx.length / list.length * 100) + '%';
-        $('ph').hidden = okIdx.length === list.length;
+      var lastOk = [], ov = {}, lastG = null;
+      function renderExam() {
+        var ok = lastOk, bb = $('blurbox'), bt = $('blurbtn');
+        bt.textContent = examBlur ? 'اكشف المدى (شيل التغطية)' : 'غطّي المدى كله (بلور)';
+        $('pb').style.width = (ok.filter(Boolean).length / list.length * 100) + '%';
+        if (!examBlur) {
+          bb.hidden = true; bb.innerHTML = '';
+          var idx = []; ok.forEach(function (v, i) { if (v) idx.push(i); });
+          $('shown').innerHTML = idx.map(function (i) { return '<div class="ayah revealed">' + esc(list[i][1]) + ' <span class="end">' + ar(list[i][0]) + '</span></div>'; }).join('');
+          $('ph').hidden = idx.length === list.length; return;
+        }
+        $('shown').innerHTML = ''; $('ph').hidden = true; bb.hidden = false;
+        bb.innerHTML = '<div class="mush">' + list.map(function (a, i) {
+          var vis = ov[i] !== undefined ? ov[i] : !!ok[i];
+          return '<span class="v' + (vis ? (ok[i] ? ' revealed' : '') : ' hidden-ayah') + '" data-i="' + i + '">' + esc(a[1]) + ' <span class="end">' + ar(a[0]) + '</span></span> ';
+        }).join('') + '</div><p class="note">دوس على أي آية عشان تبصّ عليها، ودوس تاني عشان تتغطى. الآية بتتكشف لوحدها لما تقراها صح.</p>';
       }
+      function reveal(g) {
+        lastG = g;
+        var ok = g.map(function (r) { return r.status === 'ok'; });
+        ok.forEach(function (v, i) { if (v && !lastOk[i]) delete ov[i]; });
+        var key = ok.join(',') + '|' + examBlur + '|' + JSON.stringify(ov);
+        lastOk = ok; if (key === shown) return; shown = key; renderExam();
+      }
+      $('blurbtn').onclick = function () { examBlur = !examBlur; ov = {}; shown = -1; renderExam(); };
+      $('blurbox').onclick = function (e) {
+        var v = e.target.closest && e.target.closest('.v'); if (!v) return;
+        var i = +v.getAttribute('data-i'), cur = ov[i] !== undefined ? ov[i] : !!lastOk[i];
+        ov[i] = !cur; shown = -1; renderExam();
+      };
+      renderExam();
       function showResults(text, why) {
         var g = Match.grade(list, text);
         var ok = g.filter(function (r) { return r.status === 'ok'; }).length;
@@ -431,7 +455,7 @@
       if (mic) mic.onclick = function () {
         if (audioBusy) { stopAudio('mic'); }
         if (curListener) return;
-        shown = -1; $('shown').innerHTML = ''; $('ph').hidden = false; $('pb').style.width = '0';
+        shown = -1; lastOk = []; ov = {}; renderExam();
         micLog('دوست المايك (' + (NATIVE ? 'تطبيق' : 'متصفح') + ')'); micBusy = true; mic.style.display = 'none'; stopB.hidden = false; stopB.style.display = 'block'; $('hint').hidden = true;
         try { window.AndroidSpeech && window.AndroidSpeech.muteBeep && window.AndroidSpeech.muteBeep(true); } catch (e) {}
         setSt('info', 'بسمعك… اقرأ كل اللي حافظه. مش هقاطعك. دوس "إنهاء" لما تخلّص.'); heard.textContent = '';
