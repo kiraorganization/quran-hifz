@@ -66,7 +66,7 @@
   // محاذاة آية واحدة مع جزء من النص المنطوق يبدأ من p
   function align(A, T, p, slack) {
     var n = A.length, W = Math.min(T.length - p, n + (slack || Math.max(6, Math.ceil(n * 0.6))));
-    if (W <= 0) return { matched: 0, end: p, start: p, mask: A.map(function () { return false; }) };
+    if (W <= 0) return { matched: 0, end: p, start: p, tm: [], mask: A.map(function () { return false; }) };
     var dp = [], i, j;
     for (i = 0; i <= n; i++) dp.push(new Array(W + 1).fill(0));
     for (i = 1; i <= n; i++) for (j = 1; j <= W; j++) {
@@ -74,13 +74,13 @@
     }
     var best = 0, bj = 0;
     for (j = 0; j <= W; j++) if (dp[n][j] > best) { best = dp[n][j]; bj = j; }
-    var mask = A.map(function () { return false; }), start = bj;
+    var mask = A.map(function () { return false; }), start = bj, tm = [];
     i = n; j = bj;
     while (i > 0 && j > 0) {
-      if (wordEq(A[i - 1], T[p + j - 1]) && dp[i][j] === dp[i - 1][j - 1] + 1) { mask[i - 1] = true; start = p + j - 1; i--; j--; }
+      if (wordEq(A[i - 1], T[p + j - 1]) && dp[i][j] === dp[i - 1][j - 1] + 1) { mask[i - 1] = true; tm.push(p + j - 1); start = p + j - 1; i--; j--; }
       else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--;
     }
-    return { matched: best, end: p + bj, start: start, mask: mask };
+    return { matched: best, end: p + bj, start: start, tm: tm, mask: mask };
   }
   function okAlign(n, r) {
     var allowMiss = n <= 3 ? 0 : Math.max(1, Math.round(n * 0.12));
@@ -91,14 +91,15 @@
     var T = words(transcript), p = 0, out = [];
     var A = ayahs.map(function (a) { return words(a[2]); });
     for (var i = 0; i < ayahs.length; i++) {
-      var n = A[i].length, r = align(A[i], T, p), res = { num: ayahs[i][0], status: 'missing', spoken: '', mask: r.mask, matched: r.matched, total: n };
-      if (okAlign(n, r)) { res.status = 'ok'; res.exact = r.matched === n; p = r.end; }
+      var n = A[i].length, r = align(A[i], T, p), res = { num: ayahs[i][0], status: 'missing', spoken: '', mask: r.mask, wmask: r.mask, extra: [], matched: r.matched, total: n };
+      function xtra(rr, lo, hi) { var o = [], set = {}; rr.tm.forEach(function (q) { set[q] = 1; }); for (var q = lo; q < hi; q++) if (!set[q]) o.push(T[q]); return o; }
+      if (okAlign(n, r)) { res.status = 'ok'; res.exact = r.matched === n; res.extra = xtra(r, r.start, r.end); p = r.end; }
       else {
         var nx = null, lim = T.length, trimmed = false;
         if (i + 1 < ayahs.length) { nx = align(A[i + 1], T, p, 40); if (!okAlign(A[i + 1].length, nx)) nx = null; }
         if (nx && nx.start < r.end) { lim = nx.start; trimmed = true; r = align(A[i], T.slice(0, lim), p); }
         var attempted = n >= 3 && r.matched >= Math.max(2, Math.ceil(n * 0.3));
-        if (attempted) { res.status = 'wrong'; res.mask = r.mask; res.matched = r.matched; res.spoken = T.slice(p, trimmed ? lim : r.end).join(' '); p = trimmed ? lim : r.end; }
+        if (attempted) { res.status = 'wrong'; res.mask = r.mask; res.wmask = r.mask; res.matched = r.matched; res.extra = xtra(r, r.start, trimmed ? lim : r.end); res.spoken = T.slice(p, trimmed ? lim : r.end).join(' '); p = trimmed ? lim : r.end; }
         else res.mask = A[i].map(function () { return false; });
       }
       out.push(res);

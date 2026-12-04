@@ -50,6 +50,14 @@
   var micLogLines = [];
   function micLog(t) { micLogLines.push(t); if (micLogLines.length > 6) micLogLines.shift(); var e = document.getElementById('micstat'); if (e) e.textContent = micLogLines.join(' › '); }
   var examBlur = true; // يفضل طول الجلسة
+  var examOverride = null;
+  function weakLoad() { try { return JSON.parse(localStorage.getItem('hifz.weak') || '{}') || {}; } catch (e) { return {}; } }
+  function weakSave(w) { try { localStorage.setItem('hifz.weak', JSON.stringify(w)); } catch (e) {} }
+  function wlist(a) {
+    var u = a[1].split(' '), sm = a[2].split(' '), src = u.length === sm.length ? u : sm, k = 0;
+    return src.map(function (w) { var nz = Match.normalize(w).length > 0; return { t: w, k: nz ? k++ : -1 }; });
+  }
+  function movedFlags(g) { var o = [], m = false; for (var i = g.length - 1; i >= 0; i--) { o[i] = m; if (g[i].status === 'ok' || g[i].status === 'wrong') m = true; } return o; }
   var micBusy = false;      // المايك شغال
   var audioBusy = false;    // تلاوة شغالة
 
@@ -248,13 +256,15 @@
 
   /* ===== التنقل ===== */
   function route() {
-    stopChat(); titleEl.onclick = null; stopAudio('nav'); if (curListener) { curListener.abort(); curListener = null; } micBusy = false; if (window.AndroidSpeech && window.AndroidSpeech.muteBeep) { try { window.AndroidSpeech.muteBeep(false); } catch (e) {} }
+    examOverride = null; stopChat(); titleEl.onclick = null; stopAudio('nav'); if (curListener) { curListener.abort(); curListener = null; } micBusy = false; if (window.AndroidSpeech && window.AndroidSpeech.muteBeep) { try { window.AndroidSpeech.muteBeep(false); } catch (e) {} }
     var h = location.hash.replace(/^#\/?/, '').split('/');
     if (h[0] === 'surah') return viewSurah(+h[1]);
     if (h[0] === 'learn') return viewLearn(+h[1], +h[2], +h[3]);
     if (h[0] === 'exam') return viewExam(+h[1], +h[2], +h[3]);
     if (h[0] === 'progress') return viewProgress();
     if (h[0] === 'rank') return viewRank();
+    if (h[0] === 'weak') return viewWeak();
+    if (h[0] === 'weakexam') return viewExam(+h[1], 0, 0, true);
     if (h[0] === 'chat') return viewChat();
     return viewHome();
   }
@@ -267,8 +277,8 @@
   /* ===== الرئيسية ===== */
   function viewHome() {
     head('حفظ القرآن', false);
-    app.innerHTML = '<div class="btns"><button class="b" id="hrank">🏆 الترتيب العام</button><button class="b" id="hchat">💬 الشات</button></div><div class="card dlall" id="dlall"></div><input type="search" id="q" placeholder="ابحث عن سورة (اسم أو رقم)" autocomplete="off" style="margin-top:12px"><div class="list" id="ls"></div>';
-    renderDlAll(); $('hrank').onclick = function () { location.hash = '#/rank'; }; $('hchat').onclick = function () { location.hash = '#/chat'; };
+    app.innerHTML = '<div class="btns"><button class="b" id="hrank">🏆 الترتيب العام</button><button class="b" id="hchat">💬 الشات</button><button class="b" id="hweak">🧩 كلماتي الضعيفة</button></div><div class="card dlall" id="dlall"></div><input type="search" id="q" placeholder="ابحث عن سورة (اسم أو رقم)" autocomplete="off" style="margin-top:12px"><div class="list" id="ls"></div>';
+    renderDlAll(); $('hrank').onclick = function () { location.hash = '#/rank'; }; $('hchat').onclick = function () { location.hash = '#/chat'; }; $('hweak').onclick = function () { location.hash = '#/weak'; };
     getIndex().then(function (idx) {
       var ls = $('ls'), q = $('q');
       function draw() {
@@ -482,22 +492,33 @@
     }).join(' ');
   }
 
-  function viewExam(n, f, t) {
-    head('تسميع بالمايك', true);
+  function viewExam(n, f, t, weak) {
+    head(weak ? 'اختبار كلماتي الضعيفة' : 'تسميع بالمايك', true);
     getSurah(n).then(function (s) {
-      var list = s.ayahs.filter(function (a) { return a[0] >= f && a[0] <= t; });
-      if (!list.length) return viewSurah(n);
-      var shown = -1;
-      app.innerHTML = tabsHtml('exam', n, f, t) + '<div class="card"><b>' + esc(s.name) + '</b> <span class="note">الآيات ' + ar(f) + '–' + ar(t) + ' (' + ar(list.length) + ' آية)</span><div class="prog"><i id="pb" style="width:0"></i></div>' +
+      var wk = weak ? weakLoad() : null, full;
+      if (weak) {
+        var sc = {}; Object.keys(wk).forEach(function (k) { var p = k.split(':'); if (+p[0] === n && wk[k].c > 0) sc[p[1]] = (sc[p[1]] || 0) + wk[k].c; });
+        full = s.ayahs.filter(function (a) { return sc[a[0]]; }).sort(function (a, b) { return sc[b[0]] - sc[a[0]]; }).slice(0, 12).sort(function (a, b) { return a[0] - b[0]; });
+      } else full = s.ayahs.filter(function (a) { return a[0] >= f && a[0] <= t; });
+      if (!full.length) { if (weak) { location.hash = '#/weak'; return; } return viewSurah(n); }
+      var rand = !weak && LSG('hifz.rand') === '1' && full.length > 1, rkey = n + ':' + f + ':' + t, startI = 0;
+      if (rand) { if (!examOverride || examOverride.key !== rkey) examOverride = { key: rkey, i: Math.floor(Math.random() * full.length) }; startI = examOverride.i; }
+      var list = full.slice(startI);
+      var shown = -1, pk = {}, pkAll = {};
+      app.innerHTML = (weak ? '' : tabsHtml('exam', n, f, t)) + '<div class="card"><b>' + esc(s.name) + '</b> <span class="note">' + (weak ? 'آيات فيها كلماتك الضعيفة (' + ar(list.length) + ')' : 'الآيات ' + ar(f) + '–' + ar(t) + ' (' + ar(list.length) + ' آية)') + '</span><div class="prog"><i id="pb" style="width:0"></i></div>' +
+        (weak ? '' : '<label class="rnd"><input type="checkbox" id="rnd"' + (LSG('hifz.rand') === '1' ? ' checked' : '') + '> ابدأ من آية عشوائية (يختبر الوصلات)</label>') +
+        (rand ? '<p class="note">هتبدأ من آية ' + ar(list[0][0]) + ' وتكمّل لآخر المدى. <button class="b" id="reroll" style="padding:4px 10px">🎲 غيّرها</button></p>' : '') +
         '<div class="btns"><button class="b" id="blurbtn"></button></div><div id="shown"></div><div class="ph" id="ph">﴿ ؟؟؟ ﴾</div><div id="blurbox" hidden></div></div>' +
         '<p class="status info" id="st"></p><div class="heard" id="heard"></div>' +
         (SR ? '<button class="mic" id="mic" aria-label="ابدأ التسجيل"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11z"/></svg></button><button class="b pri" id="stop" hidden style="display:none;margin:0 auto;min-width:200px">إنهاء وعرض النتيجة</button><p class="note" id="micstat" style="text-align:center;font-size:.8rem;word-break:break-word">جاهز</p><p class="note" id="hint" style="text-align:center">دوس على المايك مرة واحدة واقرأ كل اللي حافظه بالترتيب. مش هيوقفك لو غلطت. الآيات بتظهر وانت بتقرأ، والتصحيح في الآخر.</p>'
             : '<p class="status bad">المتصفح ده مش بيدعم التعرف على الصوت. افتح الموقع من Chrome على الأندرويد أو الكمبيوتر، أو استخدم التطبيق، أو اكتب التلاوة بالأسفل.</p>') +
         '<div class="card"><label class="note">أو اكتب (أو الصق) التلاوة كلها بدل ما تقرأها</label><textarea id="tx" rows="3" placeholder="اكتب الآيات اللي حافظها بالترتيب" autocomplete="off"></textarea><div class="btns"><button class="b" id="chk">صحّح</button></div></div>';
       bindTabs();
+      if ($('rnd')) $('rnd').onchange = function () { LSS('hifz.rand', this.checked ? '1' : '0'); examOverride = null; viewExam(n, f, t, weak); };
+      if ($('reroll')) $('reroll').onclick = function () { var i2 = Math.floor(Math.random() * full.length); if (full.length > 1) while (i2 === startI) i2 = Math.floor(Math.random() * full.length); examOverride = { key: rkey, i: i2 }; viewExam(n, f, t, weak); };
       var st = $('st'), heard = $('heard'), mic = $('mic'), stopB = $('stop');
       function setSt(c, m) { st.className = 'status ' + c; st.textContent = m; }
-      var lastOk = [], ov = {}, lastG = null;
+      var lastOk = [], lastG = null;
       function renderExam() {
         var ok = lastOk, bb = $('blurbox'), bt = $('blurbtn');
         bt.textContent = examBlur ? 'اكشف المدى (شيل التغطية)' : 'غطّي المدى كله (بلور)';
@@ -509,55 +530,115 @@
           $('ph').hidden = idx.length === list.length; return;
         }
         $('shown').innerHTML = ''; $('ph').hidden = true; bb.hidden = false;
+        var md = ayahModes();
         bb.innerHTML = '<div class="mush">' + list.map(function (a, i) {
-          var vis = ov[i] !== undefined ? ov[i] : !!ok[i];
-          return '<span class="v' + (vis ? (ok[i] ? ' revealed' : '') : ' hidden-ayah') + '" data-i="' + i + '">' + esc(a[1]) + ' <span class="end">' + ar(a[0]) + '</span></span> ';
-        }).join('') + '</div><p class="note">دوس على أي آية عشان تبصّ عليها، ودوس تاني عشان تتغطى. الآية بتتكشف لوحدها لما تقراها صح.</p>';
+          var wl = wlist(a), last = 'hid', h = '';
+          wl.forEach(function (x) {
+            var st2;
+            if (x.k < 0) st2 = last; else {
+              st2 = wstate(md, i, x.k);
+              if (st2 === 'hid' && pk[i + ':' + x.k]) st2 = 'peek';
+            }
+            last = st2;
+            h += '<span class="w s-' + st2 + '" data-i="' + i + '" data-k="' + x.k + '">' + esc(x.t) + '</span> ';
+          });
+          var r = md && md[i].r;
+          if (r && (r.status === 'ok' || r.status === 'wrong') && r.extra && r.extra.length) h += '<span class="xtra">+ ' + esc(r.extra.slice(0, 6).join(' ')) + '</span> ';
+          return h + '<span class="end" data-i="' + i + '">' + ar(a[0]) + '</span> ';
+        }).join('') + '</div><p class="note">دوس على أي كلمة متغطية عشان تبصّ عليها (هي بس)، ودوس تاني عشان تتغطى. الكلمات بتتكشف وانت بتقرا، والكلمة الغلط أو الناقصة بتظهر بالأحمر.</p>';
+      }
+      function ayahModes() {
+        if (!lastG) return null;
+        var mv = movedFlags(lastG), cur = -1, m = [];
+        for (var i = 0; i < lastG.length; i++) { m.push({ r: lastG[i], moved: mv[i] }); if (cur < 0 && lastG[i].status !== 'ok' && !mv[i]) cur = i; }
+        m.cur = cur; return m;
+      }
+      function wstate(m, i, k) {
+        if (!m) return 'hid';
+        var r = m[i].r, mt = !!(r.wmask && r.wmask[k]);
+        if (mt && (r.status === 'ok' || r.status === 'wrong' || i === m.cur)) return 'rev';
+        if (r.status === 'ok') return 'miss';
+        if ((r.status === 'wrong' || r.status === 'missing') && m[i].moved) return 'miss';
+        return 'hid';
       }
       function reveal(g) {
         lastG = g;
         var ok = g.map(function (r) { return r.status === 'ok'; });
-        ok.forEach(function (v, i) { if (v && !lastOk[i]) delete ov[i]; });
-        var key = ok.join(',') + '|' + examBlur + '|' + JSON.stringify(ov);
+        var key = JSON.stringify(g.map(function (r) { return [r.status, r.wmask, r.extra]; })) + '|' + examBlur + '|' + JSON.stringify(pk);
         lastOk = ok; if (key === shown) return; shown = key; renderExam();
       }
-      $('blurbtn').onclick = function () { examBlur = !examBlur; ov = {}; shown = -1; renderExam(); };
+      $('blurbtn').onclick = function () { examBlur = !examBlur; shown = -1; renderExam(); };
       $('blurbox').onclick = function (e) {
-        var v = e.target.closest && e.target.closest('.v'); if (!v) return;
-        var i = +v.getAttribute('data-i'), cur = ov[i] !== undefined ? ov[i] : !!lastOk[i];
-        ov[i] = !cur; shown = -1; renderExam();
+        var w = e.target.closest && e.target.closest('.w'), en = e.target.closest && e.target.closest('.end');
+        if (en && !w) { var ii = +en.getAttribute('data-i'); wlist(list[ii]).forEach(function (x) { if (x.k >= 0 && wstate(ayahModes(), ii, x.k) === 'hid') { pk[ii + ':' + x.k] = true; pkAll[ii + ':' + x.k] = true; } }); shown = -1; renderExam(); return; }
+        if (!w) return;
+        var i = +w.getAttribute('data-i'), k = +w.getAttribute('data-k'); if (k < 0) return;
+        var key = i + ':' + k, sname = wstate(ayahModes(), i, k);
+        if (pk[key]) delete pk[key]; else if (sname === 'hid') { pk[key] = true; pkAll[key] = true; } else return;
+        shown = -1; renderExam();
       };
       renderExam();
+      function resWords(a, r, i) {
+        var h = wlist(a).map(function (x) {
+          var c = ''; if (x.k >= 0) { if (!(r.wmask && r.wmask[x.k])) c = 'miss'; if (pkAll[i + ':' + x.k]) c += ' pk'; }
+          return c ? '<span class="' + c + '">' + esc(x.t) + '</span>' : esc(x.t);
+        }).join(' ');
+        if (r.extra && r.extra.length) h += ' <span class="xtra">+ ' + esc(r.extra.join(' ')) + '</span>';
+        return h;
+      }
+      function weakRecord(g) {
+        var w = weakLoad(), mv = movedFlags(g), now0 = Date.now();
+        g.forEach(function (r, i) {
+          var a = list[i], wl = wlist(a), counted = r.status === 'ok' || r.status === 'wrong' || (r.status === 'missing' && mv[i]), anyBad = false;
+          wl.forEach(function (x) {
+            if (x.k < 0) return;
+            var key = n + ':' + a[0] + ':' + x.k, bad = counted && !(r.status !== 'missing' && r.wmask && r.wmask[x.k]), pkd = !!pkAll[i + ':' + x.k];
+            if (bad || pkd) { anyBad = true; var e = w[key] || (w[key] = { c: 0, w: x.t, n: n, a: a[0], t: 0 }); e.c += 1; e.t = now0; }
+          });
+          if (counted && !anyBad) wl.forEach(function (x) { var key = n + ':' + a[0] + ':' + x.k; if (w[key]) { w[key].c -= 1; if (w[key].c <= 0) delete w[key]; } });
+        });
+        weakSave(w);
+      }
       function showResults(text, why) {
         var g = Match.grade(list, text);
         var ok = g.filter(function (r) { return r.status === 'ok'; }).length;
+        weakRecord(g);
         g.forEach(function (r) { if (r.status === 'ok') { state.passed[n + ':' + r.num] = Date.now(); state.mem[n + ':' + r.num] = state.mem[n + ':' + r.num] || Date.now(); } });
         save();
         head('النتيجة', true);
         var exact = g.filter(function (r) { return r.status === 'ok' && r.exact; }).length;
         var pct = Math.round(ok / list.length * 100);
         var h = '<div class="card score"><div class="big">' + ar(ok) + ' / ' + ar(list.length) + '</div><div>' + (ok === list.length ? 'ما شاء الله! كل الآيات صح' : 'آية صح من ' + ar(list.length)) + (exact < ok ? ' (' + ar(ok - exact) + ' فيها كلمة ناقصة)' : '') + '</div><div class="prog"><i style="width:' + pct + '%"></i></div></div>';
+        var nMiss = 0, nExtra = 0, mvf = movedFlags(g);
+        g.forEach(function (r, i) { if (r.status === 'ok' || r.status === 'wrong' || mvf[i]) { nExtra += (r.extra || []).length; if (r.status === 'missing') nMiss += r.total; else r.wmask.forEach(function (v) { if (!v) nMiss++; }); } });
+        h += '<p class="note">كلمات ناقصة أو غلط: ' + ar(nMiss) + ' • كلمات زيادة: ' + ar(nExtra) + '</p>';
+        var pkKeys = Object.keys(pkAll);
+        if (pkKeys.length) {
+          var byA = {}; pkKeys.forEach(function (key) { var p = key.split(':'), i = +p[0], k = +p[1], w = wlist(list[i]).filter(function (x) { return x.k === k; })[0]; (byA[i] = byA[i] || []).push(w ? w.t : '?'); });
+          h += '<div class="card peekc"><b>بصّيت على ' + ar(pkKeys.length) + ' كلمة</b>' + Object.keys(byA).sort(function (a, b) { return a - b; }).map(function (i) { return '<div>آية ' + ar(list[i][0]) + ': ' + esc(byA[i].join('، ')) + '</div>'; }).join('') + '</div>';
+        }
         if (why === 'nospeech') h += '<p class="status bad">ما سمعتش صوت. دوس على المايك وابدأ القراءة، أو اكتب التلاوة.</p>';
         h += '<p class="note">دوس على أي آية عشان تسمعها بصوت الشيخ البنا.</p><div id="res">';
         g.forEach(function (r, i) {
           var a = list[i], cls = r.status === 'ok' ? (r.exact ? 'ok' : 'near') : (r.status === 'wrong' ? 'bad' : 'none');
           var tag = r.status === 'ok' ? (r.exact ? '✓ صح' : '✓ صح، بس فيه كلمة ناقصة') : r.status === 'wrong' ? '✗ فيها غلط' : '— ما قريتهاش';
           h += '<div class="rc ' + cls + '" data-i="' + i + '"><div class="rh"><span class="end">' + ar(a[0]) + '</span><b>' + tag + '</b></div>';
-          if (r.status === 'ok' && r.exact) h += '<div class="ayah sm">' + esc(a[1]) + '</div>';
+          var hasPk = pkKeys.some(function (key) { return +key.split(':')[0] === i; });
+          if (r.status === 'ok' && r.exact && !hasPk) h += '<div class="ayah sm">' + esc(a[1]) + '</div>';
           else {
             if (r.status === 'wrong' && r.spoken) h += '<div class="said"><small>قلت:</small> ' + esc(r.spoken) + '</div>';
-            h += '<div class="right"><small>الصحيح:</small><div class="ayah sm">' + (r.status === 'missing' ? esc(a[1]) : wordsHtml(a, r.mask)) + '</div></div>';
+            h += '<div class="right"><small>الصحيح:</small><div class="ayah sm">' + (r.status === 'missing' ? esc(a[1]) : resWords(a, r, i)) + '</div></div>';
           }
           h += '</div>';
         });
-        h += '</div><div class="btns"><button class="b pri" id="again">أعد الامتحان</button><button class="b" id="review">راجع بالقراءة والسماع</button><button class="b" id="home">السور</button></div><p class="status info" id="rst"></p>';
+        h += '</div><div class="btns"><button class="b pri" id="again">أعد الامتحان</button>' + (weak ? '' : '<button class="b" id="review">راجع بالقراءة والسماع</button>') + '<button class="b" id="home">السور</button></div><p class="status info" id="rst"></p>';
         app.innerHTML = h;
         $('again').onclick = function () { route(); };
         (function () { var rst0 = $('rst'), nums = g.filter(function (r) { return r.status === 'ok'; }).map(function (r) { return r.num; });
           if (!nums.length) return;
           if (!myNick()) { rst0.className = 'status info'; rst0.innerHTML = 'عايز نتيجتك تدخل الترتيب العام؟ <a href="#/rank">اختار اسم</a>'; return; }
           submitScore(n, nums, function (j) { if (!j) return; rst0 = $('rst'); if (!rst0) return; if (j.ok) { rst0.className = 'status ok'; rst0.textContent = 'اتسجلت في الترتيب: ' + ar(j.points) + ' نقطة، ترتيبك ' + ar(j.rank) + (j.gain ? ' (+' + ar(j.gain) + ')' : ''); } else { rst0.className = 'status info'; rst0.textContent = j.error === 'net' ? 'النتيجة اتحفظت عندك. الترتيب محتاج إنترنت.' : nerr(j); } }); })();
-        $('review').onclick = function () { location.hash = '#/learn/' + n + '/' + f + '/' + t; };
+        if ($('review')) $('review').onclick = function () { location.hash = '#/learn/' + n + '/' + f + '/' + t; };
         $('home').onclick = function () { location.hash = ''; };
         $('res').onclick = function (e) {
           var c = e.target.closest && e.target.closest('.rc'); if (!c) return;
@@ -571,12 +652,12 @@
       if (mic) mic.onclick = function () {
         if (audioBusy) { stopAudio('mic'); }
         if (curListener) return;
-        shown = -1; lastOk = []; ov = {}; renderExam();
+        shown = -1; lastOk = []; lastG = null; renderExam();
         micLog('دوست المايك (' + (NATIVE ? 'تطبيق' : 'متصفح') + ')'); micBusy = true; mic.style.display = 'none'; stopB.hidden = false; stopB.style.display = 'block'; $('hint').hidden = true;
         try { window.AndroidSpeech && window.AndroidSpeech.muteBeep && window.AndroidSpeech.muteBeep(true); } catch (e) {}
         setSt('info', 'بسمعك… اقرأ كل اللي حافظه. مش هقاطعك. دوس "إنهاء" لما تخلّص.'); heard.textContent = '';
         curListener = new Listener({
-          onText: function (full) { var w = full.split(' '); heard.textContent = w.slice(-14).join(' '); reveal(Match.grade(list, full)); },
+          onText: function (full) { var w = full.split(' '); heard.innerHTML = esc(w.slice(-14, -1).join(' ')) + ' <b class="lastw">' + esc(w[w.length - 1] || '') + '</b>'; reveal(Match.grade(list, full)); },
           onDone: function (full, why) { finish(full, full.trim() ? why : 'nospeech'); },
           onFatal: function (code, full, raw) {
             micBusy = false; curListener = null; try { window.AndroidSpeech && window.AndroidSpeech.muteBeep && window.AndroidSpeech.muteBeep(false); } catch (e) {}
@@ -588,6 +669,27 @@
       };
       if (stopB) stopB.onclick = function () { if (curListener) { setSt('info', 'بجهّز النتيجة…'); curListener.stop('user'); } };
       $('chk').onclick = function () { var v = $('tx').value; if (!v.trim()) return; if (curListener) { curListener.abort(); curListener = null; micBusy = false; } finish(v, 'typed'); };
+    });
+  }
+
+  function viewWeak() {
+    head('كلماتي الضعيفة', true);
+    var w = weakLoad(), keys = Object.keys(w).filter(function (k) { return w[k].c > 0; });
+    if (!keys.length) { app.innerHTML = '<p class="note">لسه مفيش كلمات ضعيفة. بعد التسميع، الكلمات اللي بتغلط فيها أو بتبصّ عليها بتتسجل هنا، وبتتشال لما تقراها صح.</p>'; return; }
+    var by = {}; keys.forEach(function (k) { var e = w[k]; (by[e.n] = by[e.n] || []).push(e); });
+    getIndex().then(function (idx) {
+      var h = '<p class="note">النقاط بتتحسب لما تغلط في الكلمة أو تبصّ عليها. بتنقص لما تقرا الآية كلها صح.</p>';
+      Object.keys(by).sort(function (a, b) { return a - b; }).forEach(function (n) {
+        var nm = (idx.filter(function (s) { return s[0] === +n; })[0] || [0, 'سورة ' + n])[1].replace('سُورَةُ ', '');
+        var arr = by[n].sort(function (a, b) { return b.c - a.c || a.a - b.a; }), ays = {}; arr.forEach(function (e) { ays[e.a] = 1; });
+        h += '<div class="card"><b>' + esc(nm) + '</b> <span class="note">' + ar(arr.length) + ' كلمة في ' + ar(Object.keys(ays).length) + ' آية</span><div class="chips">' +
+          arr.slice(0, 40).map(function (e) { return '<span class="chip">' + esc(e.w) + ' <small>×' + ar(e.c) + ' • آية ' + ar(e.a) + '</small></span>'; }).join('') +
+          '</div><div class="btns"><button class="b pri" data-wk="' + n + '">اختبرني في آياتها</button></div></div>';
+      });
+      h += '<div class="btns"><button class="b" id="wclr">مسح السجل</button></div>';
+      app.innerHTML = h;
+      Array.prototype.forEach.call(app.querySelectorAll('[data-wk]'), function (b) { b.onclick = function () { location.hash = '#/weakexam/' + b.getAttribute('data-wk'); }; });
+      $('wclr').onclick = function () { if (confirm('تمسح سجل الكلمات الضعيفة؟')) { weakSave({}); viewWeak(); } };
     });
   }
 
