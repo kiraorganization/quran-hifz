@@ -36,3 +36,15 @@ button.b:disabled{opacity:.45}
 .revealed{background:#eef8f1;border-radius:14px}
 .note{font-size:.85rem;color:var(--mut)}
 .tabs{display:flex;gap:6px;background:var(--g2);padding:4px;border-radius:12px}.tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font:inherit;font-weight:600;color:var(--g)}.tabs button.on{background:var(--g);color:#fff}
+.playing{background:#fff4cc;border-radius:10px;box-shadow:0 0 0 3px #f2c94c}
+.v{cursor:pointer}
+.progbar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.progbar i{display:block;height:100%;width:0;background:var(--g);transition:width .2s}
+.score{text-align:center}.score .big{font-size:2.4rem;font-weight:700;color:var(--g)}
+.rc{background:var(--card);border:1px solid var(--line);border-right:6px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0;cursor:pointer}
+.rc.ok{border-right-color:var(--ok)}.rc.near{border-right-color:#d9a400}.rc.bad{border-right-color:var(--bad)}.rc.none{border-right-color:#8a8f8d}
+.rc .rh{display:flex;gap:8px;align-items:center}.rc.ok .rh b{color:var(--ok)}.rc.bad .rh b{color:var(--bad)}
+.rc .said{color:var(--bad);background:#fdeeed;border-radius:8px;padding:6px 10px;margin:6px 0}
+.rc small{color:var(--mut)}.ayah.sm{font-size:1.3rem;line-height:2.1;padding:4px 2px;text-align:right}
+.miss{background:#fcd9d6;color:var(--bad);border-radius:6px;padding:0 3px}
+.rc.playing{background:#fff4cc}
+textarea{width:100%;font:inherit;font-size:1.1rem;padding:10px;border:1px solid var(--line);border-radius:10px}
