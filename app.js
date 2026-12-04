@@ -38,12 +38,16 @@
   window.__nativeSR = {
     partial: function (t) { var s = window.__nsr; if (!s) return; s._p = t; nsrEmit(s); },
     result: function (alts) { var s = window.__nsr; if (!s) return; s._p = ''; s._f.push(mkRes(alts[0], true)); nsrEmit(s); },
-    error: function (code) { var s = window.__nsr; if (!s) return; if (s.onerror) s.onerror({ error: code }); },
+    error: function (code, raw) { var s = window.__nsr; if (!s) return; if (s.onerror) s.onerror({ error: code, raw: raw }); },
+    mode: function (m) { var s = window.__nsr; if (s) s.intentMode = (m === 'intent'); micLog('الوضع: ' + (m === 'intent' ? 'إدخال النظام الصوتي (جملة واحدة)' : m)); },
+    diag: function (t) { micLog(t); },
     end: function () { var s = window.__nsr; if (!s) return; if (s.onend) s.onend(); },
     offline: function (info) { offlineInfo = info; if (offlineCb) offlineCb(info); }
   };
   var SR = NATIVE ? NativeSR : (window.SpeechRecognition || window.webkitSpeechRecognition);
 
+  var micLogLines = [];
+  function micLog(t) { micLogLines.push(t); if (micLogLines.length > 6) micLogLines.shift(); var e = document.getElementById('micstat'); if (e) e.textContent = micLogLines.join(' › '); }
   var micBusy = false;      // المايك شغال
   var audioBusy = false;    // تلاوة شغالة
 
@@ -57,14 +61,15 @@
       r.lang = 'ar-SA'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
       r.onresult = function (e) { var t = ''; for (var k = 0; k < e.results.length; k++) t += ' ' + e.results[k][0].transcript; sess = t.trim(); emit(); };
       r.onerror = function (e) {
-        var c = e.error;
+        var c = e.error; micLog('خطأ: ' + c + (e.raw ? ' (' + e.raw + ')' : ''));
         if (c === 'aborted' || c === 'no-speech') return;
         if (c === 'busy') { quick++; return; }
-        fatal(c);
+        fatal(c, e.raw);
       };
       r.onend = function () {
         if (cur !== r) return;
         base = full(); sess = ''; cur = null;
+        if (r.intentMode) { active = false; clearInterval(tmr); doneCb = function (t) { o.onDone(t, 'intent'); }; settle(); return; }
         if (Date.now() - t0 < 700) quick++;
         if (active) { if (quick > 10) { fatal('busy'); return; } setTimeout(session, 250); }
         else settle();
@@ -72,7 +77,7 @@
       try { r.start(); } catch (e) { fatal('start'); }
     }
     function settle() { if (finished) return; finished = true; clearTimeout(doneT); clearInterval(tmr); if (doneCb) doneCb(full()); }
-    function fatal(code) { if (!active && finished) return; active = false; var c = cur; cur = null; try { c && c.abort(); } catch (e) {} clearInterval(tmr); finished = true; clearTimeout(doneT); o.onFatal(code, full()); }
+    function fatal(code, raw) { if (!active && finished) return; active = false; var c = cur; cur = null; try { c && c.abort(); } catch (e) {} clearInterval(tmr); finished = true; clearTimeout(doneT); o.onFatal(code, full(), raw); }
     this.start = function () {
       active = true; finished = false; base = ''; sess = ''; last = ''; quick = 0; started = lastChange = Date.now();
       session();
@@ -341,16 +346,17 @@
   }
 
   /* ===== الامتحان المتواصل ===== */
-  var OFFLINE_HELP = 'للتعرف على الصوت بدون إنترنت لازم تنزّل حزمة العربي من Google: افتح إعدادات الموبايل ← Google (أو تطبيق Google) ← الصوت ← التعرف على الكلام دون اتصال ← العربية (المسار بيختلف حسب الموبايل). أو اكتب التلاوة في الخانة اللي تحت.';
-  function micMsg(code) {
+  var OFFLINE_HELP = 'للتعرف بدون إنترنت: نزّل حزمة العربي من إعدادات Google ← الصوت ← التعرف على الكلام دون اتصال ← العربية (المسار بيختلف حسب الموبايل).';
+  function micMsg(code, raw) {
+    var r = raw ? ' [' + raw + ']' : '';
     return {
-      'not-allowed': 'المايك مقفول. اسمح للموقع أو التطبيق باستخدام المايك وجرّب تاني.',
-      'service-not-allowed': 'التعرف على الصوت مش متاح هنا. لو على الأندرويد تأكد إن خدمة Google للصوت مفعّلة. تقدر تكتب التلاوة في الخانة.',
-      'audio-capture': 'مش لاقي مايك شغال.',
-      'network': 'التعرف على الصوت مقطوع دلوقتي (محتاج إنترنت أو حزمة عربي بدون اتصال). ' + OFFLINE_HELP,
-      'language-not-supported': 'اللغة العربية مش متاحة للتعرف بدون إنترنت على الجهاز ده. ' + OFFLINE_HELP,
-      'busy': 'خدمة الصوت مشغولة. اقفل أي تطبيق بيستخدم المايك وجرّب تاني.'
-    }[code] || ('حصلت مشكلة في المايك (' + code + '). تقدر تكتب التلاوة في الخانة.');
+      'not-allowed': 'المايك مقفول. اسمح للتطبيق باستخدام المايك من إعدادات الموبايل وجرّب تاني.' + r,
+      'service-not-allowed': 'مفيش خدمة تعرف على الصوت شغالة على الموبايل ده. اكتب التلاوة في الخانة اللي تحت.' + r,
+      'audio-capture': 'مش لاقي مايك شغال.' + r,
+      'network': 'مفيش إنترنت ومفيش تعرف على الجهاز. اكتب التلاوة في الخانة. ' + OFFLINE_HELP + r,
+      'language-not-supported': 'مفيش إنترنت وحزمة العربي للتعرف بدون اتصال مش منزّلة. اكتب التلاوة في الخانة. ' + OFFLINE_HELP + r,
+      'busy': 'خدمة الصوت مشغولة. اقفل أي تطبيق بيستخدم المايك وجرّب تاني.' + r
+    }[code] || ('حصلت مشكلة في المايك (' + code + ').' + r + ' تقدر تكتب التلاوة في الخانة.');
   }
 
   function wordsHtml(a, mask) {
@@ -373,15 +379,11 @@
       app.innerHTML = '<div class="card"><b>' + esc(s.name) + '</b> <span class="note">الآيات ' + ar(f) + '–' + ar(t) + ' (' + ar(list.length) + ' آية)</span><div class="prog"><i id="pb" style="width:0"></i></div>' +
         '<div id="shown"></div><div class="ph" id="ph">﴿ ؟؟؟ ﴾</div></div>' +
         '<p class="status info" id="st"></p><div class="heard" id="heard"></div>' +
-        (SR ? '<button class="mic" id="mic" aria-label="ابدأ التسجيل"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11z"/></svg></button><button class="b pri" id="stop" hidden style="display:none;margin:0 auto;min-width:200px">إنهاء وعرض النتيجة</button><p class="note" id="hint" style="text-align:center">دوس على المايك مرة واحدة واقرأ كل اللي حافظه بالترتيب. مش هيوقفك لو غلطت. الآيات بتظهر وانت بتقرأ، والتصحيح في الآخر.</p>'
+        (SR ? '<button class="mic" id="mic" aria-label="ابدأ التسجيل"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11z"/></svg></button><button class="b pri" id="stop" hidden style="display:none;margin:0 auto;min-width:200px">إنهاء وعرض النتيجة</button><p class="note" id="micstat" style="text-align:center;font-size:.8rem;word-break:break-word">جاهز</p><p class="note" id="hint" style="text-align:center">دوس على المايك مرة واحدة واقرأ كل اللي حافظه بالترتيب. مش هيوقفك لو غلطت. الآيات بتظهر وانت بتقرأ، والتصحيح في الآخر.</p>'
             : '<p class="status bad">المتصفح ده مش بيدعم التعرف على الصوت. افتح الموقع من Chrome على الأندرويد أو الكمبيوتر، أو استخدم التطبيق، أو اكتب التلاوة بالأسفل.</p>') +
         '<div class="card"><label class="note">أو اكتب (أو الصق) التلاوة كلها بدل ما تقرأها</label><textarea id="tx" rows="3" placeholder="اكتب الآيات اللي حافظها بالترتيب" autocomplete="off"></textarea><div class="btns"><button class="b" id="chk">صحّح</button></div></div>';
       var st = $('st'), heard = $('heard'), mic = $('mic'), stopB = $('stop');
       function setSt(c, m) { st.className = 'status ' + c; st.textContent = m; }
-      if (NATIVE) {
-        var oc = function (i) { if (!$('hint')) return; var h = $('hint'); h.textContent = i.installed ? 'التعرف على الصوت بدون إنترنت: متاح ✓. ' + h.textContent : (i.known ? 'حزمة العربي للتعرف بدون إنترنت مش منزّلة، فالمايك هيحتاج إنترنت. ' + OFFLINE_HELP : 'مش قادر أتأكد من حزمة العربي بدون إنترنت على إصدار أندرويد ده. لو المايك وقف في وضع الطيران، ' + OFFLINE_HELP) ; };
-        offlineCb = oc; try { window.AndroidSpeech.offlineStatus(); } catch (e) {} if (offlineInfo) oc(offlineInfo);
-      }
       function reveal(g) {
         var okIdx = []; g.forEach(function (r, i) { if (r.status === 'ok') okIdx.push(i); });
         var key = okIdx.join(',');
@@ -430,16 +432,16 @@
         if (audioBusy) { stopAudio('mic'); }
         if (curListener) return;
         shown = -1; $('shown').innerHTML = ''; $('ph').hidden = false; $('pb').style.width = '0';
-        micBusy = true; mic.style.display = 'none'; stopB.hidden = false; stopB.style.display = 'block'; $('hint').hidden = true;
+        micLog('دوست المايك (' + (NATIVE ? 'تطبيق' : 'متصفح') + ')'); micBusy = true; mic.style.display = 'none'; stopB.hidden = false; stopB.style.display = 'block'; $('hint').hidden = true;
         try { window.AndroidSpeech && window.AndroidSpeech.muteBeep && window.AndroidSpeech.muteBeep(true); } catch (e) {}
         setSt('info', 'بسمعك… اقرأ كل اللي حافظه. مش هقاطعك. دوس "إنهاء" لما تخلّص.'); heard.textContent = '';
         curListener = new Listener({
           onText: function (full) { var w = full.split(' '); heard.textContent = w.slice(-14).join(' '); reveal(Match.grade(list, full)); },
-          onDone: function (full, why) { finish(full, why); },
-          onFatal: function (code, full) {
+          onDone: function (full, why) { finish(full, full.trim() ? why : 'nospeech'); },
+          onFatal: function (code, full, raw) {
             micBusy = false; curListener = null; try { window.AndroidSpeech && window.AndroidSpeech.muteBeep && window.AndroidSpeech.muteBeep(false); } catch (e) {}
             if (full && full.split(' ').length >= 3) { finish(full, 'fatal'); return; }
-            stopB.hidden = true; stopB.style.display = 'none'; mic.style.display = 'block'; setSt('bad', micMsg(code));
+            stopB.hidden = true; stopB.style.display = 'none'; mic.style.display = 'block'; setSt('bad', micMsg(code, raw));
           }
         });
         curListener.start();
@@ -469,7 +471,7 @@
   }
 
   window.__hifz = { state: function () { return state; } };
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && location.host.indexOf('appassets') < 0) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && location.host.indexOf('appassets') < 0) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
   route();
 })();
