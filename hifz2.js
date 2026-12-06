@@ -167,9 +167,104 @@
       flag: '<path d="M6 3h12v18l-6-4-6 4z"/>',
       clock: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6l4 2" fill="none" stroke="currentColor" stroke-width="2"/>',
       list: '<path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h10v2H4z"/>',
-      book: '<path d="M5 4h6v16H5zM13 4h6v16h-6z" opacity=".9"/>'
+      book: '<path d="M12 6.5C10.5 5.4 8.6 5 6.5 5H4v13h2.5c2.1 0 4 .4 5.5 1.5 1.5-1.1 3.4-1.5 5.5-1.5H20V5h-2.5c-2.1 0-4 .4-5.5 1.5z"/>'
     }[n] || '';
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle">' + p + '</svg>';
+  }
+
+
+  /* ===== الرئيسية بشكل ترتيل ===== */
+  function art(kind, id) {
+    var sky = kind === 'a' ? '#0a2f2a' : '#0b2b33';
+    var gnd = kind === 'a' ? '#14614f' : '#12414d';
+    var hill = kind === 'a'
+      ? '<path d="M0 138 L34 112 L58 132 L86 104 L118 136 L160 118 L160 200 L0 200Z" fill="' + gnd + '" opacity=".95"/>' +
+        '<path d="M0 168 L46 148 L84 170 L124 150 L160 166 L160 200 L0 200Z" fill="#082420" opacity=".9"/>' +
+        '<circle cx="126" cy="44" r="11" fill="#f3e6c0" opacity=".85"/>'
+      : '<path d="M44 200 V112 a36 36 0 0 1 72 0 V200Z" fill="' + gnd + '"/>' +
+        '<path d="M58 200 V122 a22 22 0 0 1 44 0 V200Z" fill="#082420" opacity=".85"/>' +
+        '<path d="M104 200 V70 a12 12 0 0 1 24 0 V200Z" fill="' + gnd + '" opacity=".7"/>' +
+        '<circle cx="40" cy="40" r="10" fill="#f3e6c0" opacity=".8"/>';
+    return '<svg class="art" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><linearGradient id="ag' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky + '"/><stop offset="1" stop-color="#0f4a44"/></linearGradient>' +
+      '<pattern id="ap' + id + '" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M10 0 L20 10 L10 20 L0 10Z" fill="none" stroke="#ffffff" stroke-width=".4" opacity=".18"/></pattern></defs>' +
+      '<rect width="160" height="200" fill="url(#ag' + id + ')"/><rect width="160" height="200" fill="url(#ap' + id + ')"/>' + hill + '</svg>';
+  }
+  function drawer() {
+    var items = [
+      ['#/surahs', 'قائمة السور والتلاوة'],
+      ['#/progress', 'تقدمي والهدف'],
+      ['#/weak', 'كلماتي الضعيفة'],
+      ['#/rank', 'الترتيب العام'],
+      ['#/chat', 'الشات'],
+      ['#/find', 'دوّر على آية بالصوت'],
+      ['#/settings', 'الإعدادات والخط']
+    ];
+    return '<div class="drw" id="drw" hidden><div class="drwo" id="drwo"></div><div class="drwb">' +
+      '<div class="drwh">حفظ القرآن</div>' +
+      items.map(function (it) { return '<button class="drwi" data-go="' + it[0] + '">' + esc(it[1]) + '</button>'; }).join('') +
+      '<p class="note" style="margin-top:12px">كل حاجة قديمة موجودة هنا. الرئيسية بقت للحفظ والاختبار.</p>' +
+      '</div></div>';
+  }
+  function viewHomeT() {
+    H.head('حفظ القرآن', false);
+    document.body.classList.add('homemode');
+    var cfg = tcfg(), rs = rangesLoad(), cur = currentRange();
+    var qsOpt = [2, 5, 10], perOpt = [1, 2, 3, 5];
+    function qsLbl(n) { return n === 1 ? 'سؤال واحد' : (n === 2 ? 'سؤالين' : ar(n) + ' أسئلة'); }
+    function perLbl(n) { return n === 1 ? 'آية' : (n === 2 ? 'آيتين' : ar(n) + ' آيات'); }
+    H.app().innerHTML =
+      '<div class="hhead"><button class="hicon" id="hmen" aria-label="القائمة">' + ic('list', 20) + '</button>' +
+        '<b class="hname">حفظ القرآن</b>' +
+        '<button class="hicon" id="hgear" aria-label="الإعدادات">' + ic('clock', 20) + '</button></div>' +
+      '<div class="hbig">اختبار</div>' +
+      '<div class="setcard">' +
+        '<button class="set" id="setq"><span class="sic o">' + ic('clock', 18) + '</span><span class="stx"><b>' + qsLbl(cfg.qs) + '</b><small>مدة الجلسة</small></span></button>' +
+        '<button class="set" id="setp"><span class="sic b">' + ic('list', 18) + '</span><span class="stx"><b>' + perLbl(cfg.per) + '</b><small>طول السؤال</small></span></button>' +
+      '</div>' +
+      '<div class="sect"><span>✦</span> مقترح لك</div>' +
+      '<div class="sug">' +
+        '<div class="sugcard" data-id="s_short">' + art('a', 'a') + '<div class="sugtx"><b>السور القصيرة</b><small>ابدأ بآخر ١٦ سورة</small><small>الزلزلة - الناس</small></div><button class="gobtn">' + ic('play', 14) + ' ابدأ</button></div>' +
+        '<div class="sugcard" data-id="s_baqara">' + art('b', 'b') + '<div class="sugtx"><b>سورة البقرة</b><small>أول صفحتين</small><small>ص ٢ - ٣</small></div><button class="gobtn">' + ic('play', 14) + ' ابدأ</button></div>' +
+      '</div>' +
+      '<div class="sect"><span>★</span> مختاراتك</div>' +
+      '<div class="saved">' + rs.map(function (r) {
+        return '<div class="svd" data-id="' + r.id + '"><span class="sic brain">' + ic('book', 16) + '</span><span class="stx"><b>' + esc(r.name || rlabel(r)) + '</b><small>' + esc(r.kind || 'نطاق') + ' • ' + ar(rspan(r)) + '٪ من القرآن</small></span><button class="go" data-go2="' + r.id + '">' + ic('play', 16) + '</button></div>';
+      }).join('') + '</div>' +
+      '<button class="custom" id="mk"><span class="plus">+</span><span class="stx"><b>إنشاء نطاق مخصص</b><small>اختر الصفحات أو الجزء أو السورة أو المزيد</small></span></button>' +
+      '<div style="height:96px"></div>' +
+      '<div class="dock"><span class="curchip" id="curchip">' + esc(rlabel(cur)) + '</span><button class="startbig" id="start" aria-label="ابدأ">' + ic('play', 26) + '</button></div>' +
+      drawer();
+
+    var app2 = H.app();
+    app2.querySelectorAll('.sugcard').forEach(function (c) {
+      c.onclick = function () { startWith(c.getAttribute('data-id')); };
+    });
+    app2.querySelectorAll('.svd').forEach(function (d) {
+      d.onclick = function () { startWith(d.getAttribute('data-id')); };
+    });
+    H.$('setq').onclick = function () {
+      var i = qsOpt.indexOf(cfg.qs); cfg.qs = qsOpt[(i + 1) % qsOpt.length]; LSJS('hifz.test', cfg);
+      H.$('setq').querySelector('b').textContent = qsLbl(cfg.qs);
+    };
+    H.$('setp').onclick = function () {
+      var i = perOpt.indexOf(cfg.per); cfg.per = perOpt[(i + 1) % perOpt.length]; LSJS('hifz.test', cfg);
+      H.$('setp').querySelector('b').textContent = perLbl(cfg.per);
+    };
+    H.$('mk').onclick = function () { location.hash = '#/wheel'; };
+    H.$('start').onclick = function () { setCurrent(cur); location.hash = '#/mem'; };
+    H.$('curchip').onclick = function () { location.hash = '#/wheel'; };
+    H.$('hgear').onclick = function () { location.hash = '#/settings'; };
+    H.$('hmen').onclick = function () { var d = H.$('drw'); d.hidden = false; };
+    H.$('drwo').onclick = function () { H.$('drw').hidden = true; };
+    app2.querySelectorAll('.drwi').forEach(function (b) {
+      b.onclick = function () { H.$('drw').hidden = true; location.hash = b.getAttribute('data-go'); };
+    });
+    function startWith(id) {
+      var all = rangesLoad(), r = all.filter(function (x) { return x.id === id; })[0];
+      if (!r) return;
+      setCurrent(r); location.hash = '#/mem';
+    }
   }
 
   /* ===== شاشة الاختبار ===== */
@@ -426,7 +521,7 @@
 
       app.innerHTML =
         '<div class="memtop"><span id="mround">الجولة: ١ من ١</span><span id="mpage">ص ٠</span></div>' +
-        '<div class="bars" id="mbars"></div>' +
+        '<div class="rbbars" id="mbars"></div>' +
         '<div class="stack"><div class="sh1"></div><div class="sh2"></div><div class="page" id="pg"><div class="ayat" id="ayat"></div>' +
           '<div class="pfoot"><div class="pft"><b id="pnm"></b><small id="pan"></small></div>' +
           '<button class="pico" id="bmk" aria-label="علامة">' + ic('flag', 18) + '</button><button class="pico" id="eye" aria-label="إظهار">' + ic('eye', 18) + '</button></div></div></div>' +
@@ -474,7 +569,7 @@
           var p = 0;
           if (i < R.ri) p = 100;
           else if (i === R.ri) p = R.flat.length ? Math.round(R.wi * 100 / R.flat.length) : 0;
-          h += '<div class="rbar"><i style="width:' + p + '%"></i></div>';
+          h += '<div class="rbseg"><i style="width:' + p + '%"></i></div>';
         }
         H.$('mbars').innerHTML = h;
       }
@@ -652,10 +747,11 @@
   }, 0);
 
   window.HZVIEW = function (h) {
-    if (h[0] !== 'test' && h[0] !== 'wheel' && h[0] !== 'mem' && h[0] !== 'settings') return false;
+    if (h[0] !== '' && h[0] !== 'test' && h[0] !== 'wheel' && h[0] !== 'mem' && h[0] !== 'settings') return false;
+    document.body.classList.toggle('homemode', h[0] === '' || h[0] === 'test');
     idx().then(function () {
       if (h[0] === 'settings') viewSettings();
-      else if (h[0] === 'test') viewTest();
+      else if (h[0] === '' || h[0] === 'test') viewHomeT();
       else if (h[0] === 'wheel') viewWheel(h[1]);
       else viewMem(h[1]);
     });
