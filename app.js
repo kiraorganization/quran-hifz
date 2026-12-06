@@ -360,7 +360,7 @@
 
   /* ===== الرئيسية ===== */
   function viewHome() {
-    head('ترتيل', false);
+    head('حفظ القرآن', false);
     app.innerHTML = '<div class="btns"><button class="b pri" id="htest" style="font-size:1.05rem">📖 ابدأ الحفظ أو الاختبار</button><button class="b" id="hfind">🔎 دوّر على آية (بالصوت)</button><button class="b" id="hrank">🏆 الترتيب العام</button><button class="b" id="hchat">💬 الشات</button><button class="b" id="hweak">🧩 كلماتي الضعيفة</button></div><div class="card dlall" id="dlall"></div><input type="search" id="q" placeholder="ابحث عن سورة (اسم أو رقم)" autocomplete="off" style="margin-top:12px"><div class="list" id="ls"></div>';
     renderDlAll(); $('htest').onclick = function () { location.hash = '#/test'; }; $('hfind').onclick = function () { location.hash = '#/find'; }; $('hrank').onclick = function () { location.hash = '#/rank'; }; $('hchat').onclick = function () { location.hash = '#/chat'; }; $('hweak').onclick = function () { location.hash = '#/weak'; };
     getIndex().then(function (idx) {
