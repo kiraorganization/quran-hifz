@@ -294,7 +294,7 @@
     var hill = kind === 'a'
       ? '<path d="M0 138 L34 112 L58 132 L86 104 L118 136 L160 118 L160 200 L0 200Z" fill="' + gnd + '" opacity=".95"/>' +
         '<path d="M0 168 L46 148 L84 170 L124 150 L160 166 L160 200 L0 200Z" fill="#082420" opacity=".9"/>' +
-        '<circle cx="30" cy="158" r="10" fill="#f3e6c0" opacity=".55"/>'
+        '<circle cx="24" cy="30" r="9" fill="#f3e6c0" opacity=".5"/>'
       : '<path d="M44 200 V112 a36 36 0 0 1 72 0 V200Z" fill="' + gnd + '"/>' +
         '<path d="M58 200 V122 a22 22 0 0 1 44 0 V200Z" fill="#082420" opacity=".85"/>' +
         '<path d="M104 200 V70 a12 12 0 0 1 24 0 V200Z" fill="' + gnd + '" opacity=".7"/>' +
