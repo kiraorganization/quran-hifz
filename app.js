@@ -361,7 +361,13 @@
   /* ===== الرئيسية ===== */
   function viewHome() {
     head('حفظ القرآن', false);
-    app.innerHTML = '<div class="btns"><button class="b pri" id="htest" style="font-size:1.05rem">📖 وضع الحفظ (الجولات والمصحف)</button><button class="b" id="hfind">🔎 دوّر على آية (بالصوت)</button><button class="b" id="hrank">🏆 الترتيب العام</button><button class="b" id="hchat">💬 الشات</button><button class="b" id="hweak">🧩 كلماتي الضعيفة</button></div><div class="card dlall" id="dlall"></div><input type="search" id="q" placeholder="ابحث عن سورة (اسم أو رقم)" autocomplete="off" style="margin-top:12px"><div class="list" id="ls"></div>';
+    var I = function (d) { return '<svg class="bic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    var I_BOOK = I('<path d="M12 6.5C10.4 5 8.4 4.5 6 4.5H4v13h2c2.4 0 4.4.5 6 2 1.6-1.5 3.6-2 6-2h2v-13h-2c-2.4 0-4.4.5-6 2z"/><path d="M12 6.5v13"/>');
+    var I_MIC = I('<rect x="9.4" y="2.8" width="5.2" height="9.4" rx="2.6"/><path d="M6 11.5a6 6 0 0 0 12 0"/><path d="M12 17.5V21"/><path d="M9 21h6"/>');
+    var I_CUP = I('<path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5v1.8A2.7 2.7 0 0 0 7.2 10"/><path d="M17 5.5h2.5v1.8A2.7 2.7 0 0 1 16.8 10"/><path d="M12 13.5V17"/><path d="M8.5 20h7"/><path d="M10 17h4l.8 3H9.2z"/>');
+    var I_CHAT = I('<path d="M20 14.5a2.5 2.5 0 0 1-2.5 2.5H9l-5 3.5V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5z"/>');
+    var I_CARDS = I('<rect x="3.5" y="3.5" width="9" height="12" rx="2"/><rect x="11.5" y="8.5" width="9" height="12" rx="2"/>');
+    app.innerHTML = '<div class="btns"><button class="b pri" id="htest" style="font-size:1.05rem">' + I_BOOK + ' وضع الحفظ (الجولات والمصحف)</button><button class="b" id="hfind">' + I_MIC + ' دوّر على آية (بالصوت)</button><button class="b" id="hrank">' + I_CUP + ' الترتيب العام</button><button class="b" id="hchat">' + I_CHAT + ' الشات</button><button class="b" id="hweak">' + I_CARDS + ' كلماتي الضعيفة</button></div><div class="card dlall" id="dlall"></div><input type="search" id="q" placeholder="ابحث عن سورة (اسم أو رقم)" autocomplete="off" style="margin-top:12px"><div class="list" id="ls"></div>';
     renderDlAll(); $('htest').onclick = function () { location.hash = '#/test'; }; $('hfind').onclick = function () { location.hash = '#/find'; }; $('hrank').onclick = function () { location.hash = '#/rank'; }; $('hchat').onclick = function () { location.hash = '#/chat'; }; $('hweak').onclick = function () { location.hash = '#/weak'; };
     getIndex().then(function (idx) {
       var ls = $('ls'), q = $('q');

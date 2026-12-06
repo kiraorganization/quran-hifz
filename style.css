@@ -63,7 +63,7 @@ textarea{width:100%;font:inherit;font-size:1.1rem;padding:10px;border:1px solid 
 .tbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
 .tbar .ttl{font-size:1.35rem;font-weight:700}
 .icon2{background:#fff;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:1rem}
-.setcard{display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px}
+.setcard{display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
 .set{flex:1;display:flex;align-items:center;gap:8px;background:none;border:0;font:inherit;color:inherit;text-align:right;padding:6px}
 .set.slim{flex:0 0 40px;justify-content:center;font-size:1.1rem}
 .sic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.95rem;flex:none}
@@ -199,3 +199,18 @@ body.readmode main{padding-top:8px}
 .mrows{display:flex;flex-direction:column;gap:8px;margin:2px 0 6px}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;color:inherit;text-align:right}
 .mri{width:34px;height:34px;border-radius:50%;background:#e7f3ef;color:#0f5c4d;display:grid;place-items:center;flex:none}
+
+/* أيقونات SVG بدل الإيموجي */
+.bic{vertical-align:-3px;margin-inline-end:6px;flex:none}
+button.b{display:inline-flex;align-items:center;justify-content:center;gap:2px}
+/* شريط وضع الحفظ السفلي: خلفية معتمة ومسافة كافية */
+.dock{background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(28,35,33,.06);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.startbig{width:58px;height:58px}
+.curchip{padding:9px 15px;font-size:.88rem}
+.sugcard{min-height:150px}
+.sect{margin:10px 2px 4px}
+.svd{padding:6px 10px}
+.mrow{padding:10px 12px}
+.custom{padding:10px 12px;margin-top:8px}
+/* المصحف: مسافة وتلاشي أسفل النص قبل الشريط */
+.rdbody{padding-bottom:34px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 80px),rgba(0,0,0,.42) calc(100% - 34px),rgba(0,0,0,0) calc(100% - 10px));mask-image:linear-gradient(180deg,#000 calc(100% - 80px),rgba(0,0,0,.42) calc(100% - 34px),rgba(0,0,0,0) calc(100% - 10px))}
