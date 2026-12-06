@@ -1,4 +1,4 @@
-var C='hifz-shell-v10';
+var C='hifz-shell-v11';
 var FILES=['./','index.html','style.css','app.js','match.js','qmeta.js','hifz2.js','fonts/amiri.woff2','fonts/sch.woff2'];for(var i=0;i<=18;i++)FILES.push('c'+i+'.json');
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(FILES)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('hifz-shell-')===0&&x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
