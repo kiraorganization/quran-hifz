@@ -72,6 +72,120 @@
   }
 
 
+
+  /* ===== المصحف: قراءة ===== */
+  var RDP = 1;
+  function pageRange(p) {
+    var f = QM.page[p - 1], t = QM.page[p];
+    return { from: f, to: fromOrd(ord(t[0], t[1]) - 1) };
+  }
+  function jumpHtml() {
+    var tabs = [['سورة', 's'], ['جزء', 'j'], ['حزب', 'h'], ['صفحة', 'p']];
+    var h = '<div class="jtabs">' + tabs.map(function (t, i) {
+      return '<button class="jtab' + (i === 0 ? ' on' : '') + '" data-t="' + t[1] + '">' + t[0] + '</button>';
+    }).join('') + '</div><div class="jgrid" id="jgrid"></div>';
+    return h;
+  }
+  function jumpFill(kind, onPick) {
+    var g = H.$('jgrid'), h = '';
+    if (kind === 's') {
+      for (var i = 1; i <= 114; i++) h += '<button class="jcell" data-v="' + i + '"><small>' + ar(i) + '</small>' + esc(sname(i)) + '</button>';
+    } else if (kind === 'j') {
+      for (var j = 1; j <= 30; j++) h += '<button class="jcell" data-v="' + j + '">' + ar(j) + '</button>';
+    } else if (kind === 'h') {
+      for (var k = 1; k <= 60; k++) h += '<button class="jcell" data-v="' + k + '">' + ar(k) + '</button>';
+    } else {
+      for (var m = 1; m <= 604; m++) h += '<button class="jcell" data-v="' + m + '">' + ar(m) + '</button>';
+    }
+    g.innerHTML = h;
+    Array.prototype.forEach.call(g.querySelectorAll('.jcell'), function (b) {
+      b.onclick = function () { onPick(+b.getAttribute('data-v')); };
+    });
+  }
+  function viewRead(p0) {
+    H.head('المصحف', true);
+    document.body.classList.add('readmode');
+    var page = p0 ? Math.max(1, Math.min(604, p0)) : (parseInt(LSG('hifz.read.page') || '1', 10) || 1);
+    H.app().innerHTML =
+      '<div class="rdtop"><button class="rbtn" id="rjump">☰ الانتقال</button><span class="rdmid" id="rdmid">ص ١</span><button class="rbtn" id="rbmk">علامة</button></div>' +
+      '<div class="rdcard" id="rdcard"><div class="rdbody" id="rdbody"><p class="note" style="padding:16px">بحمّل…</p></div>' +
+        '<div class="pfoot"><div class="pft"><b id="rsur"></b><small id="rpos"></small></div><button class="pico" id="rbm2">' + ic('flag', 18) + '</button></div></div>' +
+      '<div class="rdnav"><button class="rbtn wide" id="rprev">السابق</button><button class="rbtn wide" id="rnext">التالي</button></div>' +
+      '<div class="drw" id="jsheet" hidden><div class="drwo" id="jclose"></div><div class="jpanel"><b class="jttl">الانتقال إلى</b>' + jumpHtml() + '</div></div>';
+
+    function marks() { return LSJ('hifz.read.bm', []); }
+    function draw(p) {
+      p = Math.max(1, Math.min(604, p));
+      var rg = pageRange(p);
+      loadAyahs(rg).then(function (list) {
+        if (!list.length) return;
+        var h = '', lastS = 0;
+        list.forEach(function (ay) {
+          if (ay.s !== lastS) { h += '<div class="sband">سورة ' + esc(sname(ay.s)) + '</div>'; lastS = ay.s; }
+          var w = String(ay.u).split(/\s+/).filter(Boolean).map(esc).join(' ');
+          h += '<span class="rdw">' + w + ' <span class="mark">' + ar(ay.a) + '</span></span> ';
+        });
+        H.$('rdbody').innerHTML = h;
+        H.$('rdbody').scrollTop = 0;
+        page = p; RDP = p;
+        H.$('rdmid').textContent = 'ص ' + ar(p);
+        H.$('rsur').textContent = sname(list[0].s) + (list[list.length - 1].s !== list[0].s ? ' ← ' + sname(list[list.length - 1].s) : '');
+        var o = ord(list[0].s, list[0].a);
+        H.$('rpos').textContent = 'الجزء ' + ar(unitOf('juz', o) + 1) + '، الحزب ' + ar(unitOf('hizb', o) + 1);
+        LSS('hifz.read.page', String(p));
+        var on = marks().indexOf(p) >= 0;
+        H.$('rbm2').classList.toggle('on', on);
+        H.$('rbmk').textContent = on ? 'علامة ✓' : 'علامة';
+      });
+    }
+    H.$('rprev').onclick = function () { draw(page - 1); };
+    H.$('rnext').onclick = function () { draw(page + 1); };
+    function toggleMark() {
+      var b = marks(), i = b.indexOf(page);
+      if (i >= 0) b.splice(i, 1); else b.push(page);
+      LSJS('hifz.read.bm', b);
+      H.$('rbm2').classList.toggle('on', i < 0);
+      H.$('rbmk').textContent = i < 0 ? 'علامة ✓' : 'علامة';
+    }
+    H.$('rbm2').onclick = toggleMark;
+    H.$('rbmk').onclick = toggleMark;
+    // التقليب بالسحب
+    var x0 = null, y0 = null;
+    var card = H.$('rdcard');
+    card.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+    card.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
+      draw(dx < 0 ? page + 1 : page - 1);
+    }, { passive: true });
+    // الانتقال
+    var kind = 's';
+    H.$('rjump').onclick = function () {
+      H.$('jsheet').hidden = false;
+      jumpFill(kind, pick);
+    };
+    H.$('jclose').onclick = function () { H.$('jsheet').hidden = true; };
+    Array.prototype.forEach.call(H.app().querySelectorAll('.jtab'), function (b) {
+      b.onclick = function () {
+        kind = b.getAttribute('data-t');
+        Array.prototype.forEach.call(H.app().querySelectorAll('.jtab'), function (x) { x.classList.toggle('on', x === b); });
+        jumpFill(kind, pick);
+      };
+    });
+    function pick(v) {
+      var st;
+      if (kind === 's') st = [v, 1];
+      else if (kind === 'j') st = QM.juz[v - 1];
+      else if (kind === 'h') st = QM.hizb[v - 1];
+      else { H.$('jsheet').hidden = true; draw(v); return; }
+      H.$('jsheet').hidden = true;
+      draw(pageOf(ord(st[0], st[1])));
+    }
+    draw(page);
+  }
+
   /* ===== إعدادات الخط وشكل الصفحة ===== */
   var FONTS = [
     { n: 'أميري قرآن', f: '"Amiri Quran","Noto Naskh Arabic",serif' },
@@ -180,11 +294,11 @@
     var hill = kind === 'a'
       ? '<path d="M0 138 L34 112 L58 132 L86 104 L118 136 L160 118 L160 200 L0 200Z" fill="' + gnd + '" opacity=".95"/>' +
         '<path d="M0 168 L46 148 L84 170 L124 150 L160 166 L160 200 L0 200Z" fill="#082420" opacity=".9"/>' +
-        '<circle cx="126" cy="44" r="11" fill="#f3e6c0" opacity=".85"/>'
+        '<circle cx="30" cy="158" r="10" fill="#f3e6c0" opacity=".55"/>'
       : '<path d="M44 200 V112 a36 36 0 0 1 72 0 V200Z" fill="' + gnd + '"/>' +
         '<path d="M58 200 V122 a22 22 0 0 1 44 0 V200Z" fill="#082420" opacity=".85"/>' +
         '<path d="M104 200 V70 a12 12 0 0 1 24 0 V200Z" fill="' + gnd + '" opacity=".7"/>' +
-        '<circle cx="40" cy="40" r="10" fill="#f3e6c0" opacity=".8"/>';
+        '<circle cx="24" cy="30" r="9" fill="#f3e6c0" opacity=".55"/>';
     return '<svg class="art" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<defs><linearGradient id="ag' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky + '"/><stop offset="1" stop-color="#0f4a44"/></linearGradient>' +
       '<pattern id="ap' + id + '" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M10 0 L20 10 L10 20 L0 10Z" fill="none" stroke="#ffffff" stroke-width=".4" opacity=".18"/></pattern></defs>' +
@@ -192,6 +306,7 @@
   }
   function drawer() {
     var items = [
+      ['#/read', 'المصحف — اقرأ'],
       ['#/surahs', 'قائمة السور والتلاوة'],
       ['#/progress', 'تقدمي والهدف'],
       ['#/weak', 'كلماتي الضعيفة'],
@@ -747,10 +862,11 @@
   }, 0);
 
   window.HZVIEW = function (h) {
-    if (h[0] !== '' && h[0] !== 'test' && h[0] !== 'wheel' && h[0] !== 'mem' && h[0] !== 'settings') return false;
+    if (h[0] !== '' && h[0] !== 'test' && h[0] !== 'wheel' && h[0] !== 'mem' && h[0] !== 'settings' && h[0] !== 'read') return false;
     document.body.classList.toggle('homemode', h[0] === '' || h[0] === 'test');
     idx().then(function () {
-      if (h[0] === 'settings') viewSettings();
+      if (h[0] === 'read') viewRead(+h[1] || 0);
+      else if (h[0] === 'settings') viewSettings();
       else if (h[0] === '' || h[0] === 'test') viewHomeT();
       else if (h[0] === 'wheel') viewWheel(h[1]);
       else viewMem(h[1]);
