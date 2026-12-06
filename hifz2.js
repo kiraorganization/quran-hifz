@@ -181,7 +181,7 @@
     function qsLbl(n) { return n === 1 ? 'سؤال واحد' : (n === 2 ? 'سؤالين' : ar(n) + ' أسئلة'); }
     function perLbl(n) { return n === 1 ? 'آية' : (n === 2 ? 'آيتين' : ar(n) + ' آيات'); }
     app.innerHTML =
-      '<div class="tbar"><span class="ttl">اختبار</span><button class="icon2" id="tclock" aria-label="مؤقت">' + ic('clock', 20) + '</button></div>' +
+      '<div class="tbar"><button class="icon2" id="tclock" aria-label="الإعدادات">' + ic('clock', 20) + '</button></div>' +
       '<div class="setcard">' +
         '<button class="set" id="setq"><span class="sic o">' + ic('clock', 18) + '</span><span class="stx"><b>' + qsLbl(cfg.qs) + '</b><small>مدة الجلسة</small></span></button>' +
         '<button class="set" id="setp"><span class="sic b">' + ic('list', 18) + '</span><span class="stx"><b>' + perLbl(cfg.per) + '</b><small>طول السؤال</small></span></button>' +
