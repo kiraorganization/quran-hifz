@@ -340,6 +340,7 @@
   function route() {
     examOverride = null; stopChat(); titleEl.onclick = null; stopAudio('nav'); if (curListener) { curListener.abort(); curListener = null; } micBusy = false; if (window.AndroidSpeech && window.AndroidSpeech.muteBeep) { try { window.AndroidSpeech.muteBeep(false); } catch (e) {} }
     var h = location.hash.replace(/^#\/?/, '').split('/');
+    if (window.HZVIEW && window.HZVIEW(h)) return;
     if (h[0] === 'surah') return viewSurah(+h[1]);
     if (h[0] === 'learn') return viewLearn(+h[1], +h[2], +h[3]);
     if (h[0] === 'exam') return viewExam(+h[1], +h[2], +h[3]);
@@ -360,8 +361,8 @@
   /* ===== الرئيسية ===== */
   function viewHome() {
     head('ترتيل', false);
-    app.innerHTML = '<div class="btns"><button class="b" id="hfind">🔎 دوّر على آية (بالصوت)</button><button class="b" id="hrank">🏆 الترتيب العام</button><button class="b" id="hchat">💬 الشات</button><button class="b" id="hweak">🧩 كلماتي الضعيفة</button></div><div class="card dlall" id="dlall"></div><input type="search" id="q" placeholder="ابحث عن سورة (اسم أو رقم)" autocomplete="off" style="margin-top:12px"><div class="list" id="ls"></div>';
-    renderDlAll(); $('hfind').onclick = function () { location.hash = '#/find'; }; $('hrank').onclick = function () { location.hash = '#/rank'; }; $('hchat').onclick = function () { location.hash = '#/chat'; }; $('hweak').onclick = function () { location.hash = '#/weak'; };
+    app.innerHTML = '<div class="btns"><button class="b pri" id="htest" style="font-size:1.05rem">📖 ابدأ الحفظ أو الاختبار</button><button class="b" id="hfind">🔎 دوّر على آية (بالصوت)</button><button class="b" id="hrank">🏆 الترتيب العام</button><button class="b" id="hchat">💬 الشات</button><button class="b" id="hweak">🧩 كلماتي الضعيفة</button></div><div class="card dlall" id="dlall"></div><input type="search" id="q" placeholder="ابحث عن سورة (اسم أو رقم)" autocomplete="off" style="margin-top:12px"><div class="list" id="ls"></div>';
+    renderDlAll(); $('htest').onclick = function () { location.hash = '#/test'; }; $('hfind').onclick = function () { location.hash = '#/find'; }; $('hrank').onclick = function () { location.hash = '#/rank'; }; $('hchat').onclick = function () { location.hash = '#/chat'; }; $('hweak').onclick = function () { location.hash = '#/weak'; };
     getIndex().then(function (idx) {
       var ls = $('ls'), q = $('q');
       function draw() {
@@ -816,4 +817,5 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:' && location.host.indexOf('appassets') < 0) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
   route();
+  window.HZ = { getSurah: getSurah, getIndex: getIndex, Match: window.Match, Listener: Listener, SR: SR, ar: ar, esc: esc, el: el, head: head, app: function () { return app; }, titleEl: titleEl, state: state, save: save, bump: bump, streakN: streakN, goalN: goalN, daysLoad: daysLoad, weakLoad: weakLoad, weakSave: weakSave, wlist: wlist, wordsHtml: wordsHtml, findAyahs: findAyahs, micMsg: micMsg, LSG: LSG, LSS: LSS, logAdd: logAdd, logLoad: logLoad, tabsHtml: tabsHtml, bindTabs: bindTabs, $: $ };
 })();
