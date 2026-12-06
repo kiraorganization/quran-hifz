@@ -322,17 +322,14 @@
       '</div></div>';
   }
   function viewHomeT() {
-    H.head('حفظ القرآن', false);
-    document.body.classList.add('homemode');
+    H.head('وضع الحفظ', true);
     var cfg = tcfg(), rs = rangesLoad(), cur = currentRange();
     var qsOpt = [2, 5, 10], perOpt = [1, 2, 3, 5];
     function qsLbl(n) { return n === 1 ? 'سؤال واحد' : (n === 2 ? 'سؤالين' : ar(n) + ' أسئلة'); }
     function perLbl(n) { return n === 1 ? 'آية' : (n === 2 ? 'آيتين' : ar(n) + ' آيات'); }
     H.app().innerHTML =
-      '<div class="hhead"><button class="hicon" id="hmen" aria-label="القائمة">' + ic('list', 20) + '</button>' +
-        '<b class="hname">حفظ القرآن</b>' +
-        '<button class="hicon" id="hgear" aria-label="الإعدادات">' + ic('clock', 20) + '</button></div>' +
-      '<div class="hbig">اختبار</div>' +
+      '<div class="mrows"><button class="mrow" id="mread"><span class="mri">' + ic('book', 18) + '</span><span class="stx"><b>المصحف للقراءة</b><small>٦٠٤ صفحة، تقليب وعلامة ومتابعة من آخر صفحة</small></span></button>' +
+        '<button class="mrow" id="mset"><span class="mri">' + ic('clock', 18) + '</span><span class="stx"><b>الإعدادات والخط</b><small>خط المصحف، الحجم، الأصوات</small></span></button></div>' +
       '<div class="setcard">' +
         '<button class="set" id="setq"><span class="sic o">' + ic('clock', 18) + '</span><span class="stx"><b>' + qsLbl(cfg.qs) + '</b><small>مدة الجلسة</small></span></button>' +
         '<button class="set" id="setp"><span class="sic b">' + ic('list', 18) + '</span><span class="stx"><b>' + perLbl(cfg.per) + '</b><small>طول السؤال</small></span></button>' +
@@ -348,8 +345,7 @@
       }).join('') + '</div>' +
       '<button class="custom" id="mk"><span class="plus">+</span><span class="stx"><b>إنشاء نطاق مخصص</b><small>اختر الصفحات أو الجزء أو السورة أو المزيد</small></span></button>' +
       '<div style="height:96px"></div>' +
-      '<div class="dock"><span class="curchip" id="curchip">' + esc(rlabel(cur)) + '</span><button class="startbig" id="start" aria-label="ابدأ">' + ic('play', 26) + '</button></div>' +
-      drawer();
+      '<div class="dock"><span class="curchip" id="curchip">' + esc(rlabel(cur)) + '</span><button class="startbig" id="start" aria-label="ابدأ">' + ic('play', 26) + '</button></div>';
 
     var app2 = H.app();
     app2.querySelectorAll('.sugcard').forEach(function (c) {
@@ -369,12 +365,8 @@
     H.$('mk').onclick = function () { location.hash = '#/wheel'; };
     H.$('start').onclick = function () { setCurrent(cur); location.hash = '#/mem'; };
     H.$('curchip').onclick = function () { location.hash = '#/wheel'; };
-    H.$('hgear').onclick = function () { location.hash = '#/settings'; };
-    H.$('hmen').onclick = function () { var d = H.$('drw'); d.hidden = false; };
-    H.$('drwo').onclick = function () { H.$('drw').hidden = true; };
-    app2.querySelectorAll('.drwi').forEach(function (b) {
-      b.onclick = function () { H.$('drw').hidden = true; location.hash = b.getAttribute('data-go'); };
-    });
+    H.$('mread').onclick = function () { location.hash = '#/read'; };
+    H.$('mset').onclick = function () { location.hash = '#/settings'; };
     function startWith(id) {
       var all = rangesLoad(), r = all.filter(function (x) { return x.id === id; })[0];
       if (!r) return;
@@ -862,12 +854,11 @@
   }, 0);
 
   window.HZVIEW = function (h) {
-    if (h[0] !== '' && h[0] !== 'test' && h[0] !== 'wheel' && h[0] !== 'mem' && h[0] !== 'settings' && h[0] !== 'read') return false;
-    document.body.classList.toggle('homemode', h[0] === '' || h[0] === 'test');
+    if (h[0] !== 'test' && h[0] !== 'wheel' && h[0] !== 'mem' && h[0] !== 'settings' && h[0] !== 'read') return false;
     idx().then(function () {
       if (h[0] === 'read') viewRead(+h[1] || 0);
       else if (h[0] === 'settings') viewSettings();
-      else if (h[0] === '' || h[0] === 'test') viewHomeT();
+      else if (h[0] === 'test') viewHomeT();
       else if (h[0] === 'wheel') viewWheel(h[1]);
       else viewMem(h[1]);
     });
