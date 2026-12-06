@@ -305,6 +305,7 @@
       check: '<path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.6"/>',
       eye: '<path d="M12 5c5 0 9 4.5 9 7s-4 7-9 7-9-4.5-9-7 4-7 9-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>',
       sim: '<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.4"/><path d="M15.4 15.4L21 21"/></g>',
+      note: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></g>',
       flag: '<path d="M6 3h12v18l-6-4-6 4z"/>',
       clock: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6l4 2" fill="none" stroke="currentColor" stroke-width="2"/>',
       list: '<path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h10v2H4z"/>',
@@ -357,8 +358,9 @@
     H.app().innerHTML =
       '<div class="mrows"><button class="mrow" id="mread"><span class="mri">' + ic('book', 18) + '</span><span class="stx"><b>المصحف للقراءة</b><small>٦٠٤ صفحة، تقليب وعلامة ومتابعة من آخر صفحة</small></span></button>' +
         '<button class="mrow" id="mset"><span class="mri">' + ic('clock', 18) + '</span><span class="stx"><b>الإعدادات والخط</b><small>خط المصحف، الحجم، الأصوات</small></span></button></div>' +
-      '<div class="mrow2"><button class="mrow sm" id="mmist"><span class="mri">' + ic('eye', 16) + '</span><span class="stx"><b>أخطائي والمتشابهات</b></span></button>' +
-        '<button class="mrow sm" id="mstats"><span class="mri">' + ic('list', 16) + '</span><span class="stx"><b>تقدمي والسجل</b></span></button></div>' +
+      '<div class="mrow2"><button class="mrow sm" id="mmist"><span class="mri">' + ic('sim', 15) + '</span><span class="stx"><b>أخطائي</b></span></button>' +
+        '<button class="mrow sm" id="mstats"><span class="mri">' + ic('list', 15) + '</span><span class="stx"><b>تقدمي</b></span></button>' +
+        '<button class="mrow sm" id="mmadh"><span class="mri">' + ic('note', 15) + '</span><span class="stx"><b>مدح وذكر</b></span></button></div>' +
       '<div class="setcard">' +
         '<button class="set" id="setq"><span class="sic o">' + ic('clock', 18) + '</span><span class="stx"><b>' + qsLbl(cfg.qs) + '</b><small>مدة الجلسة</small></span></button>' +
         '<button class="set" id="setp"><span class="sic b">' + ic('list', 18) + '</span><span class="stx"><b>' + perLbl(cfg.per) + '</b><small>طول السؤال</small></span></button>' +
@@ -398,6 +400,7 @@
     H.$('mset').onclick = function () { location.hash = '#/settings'; };
     H.$('mmist').onclick = function () { location.hash = '#/mistakes'; };
     H.$('mstats').onclick = function () { location.hash = '#/stats'; };
+    H.$('mmadh').onclick = function () { location.hash = '#/madh'; };
     function startWith(id) {
       var all = rangesLoad(), r = all.filter(function (x) { return x.id === id; })[0];
       if (!r) return;
@@ -895,8 +898,15 @@
   var _idx = idx; idx = function () { return _idx().then(function (v) { window.__HIDX = v; return v; }); };
 
   window.HZVIEW = function (h) {
-    var ok = ['test', 'wheel', 'mem', 'settings', 'read', 'report', 'mistakes', 'sim', 'stats'];
+    var ok = ['test', 'wheel', 'mem', 'settings', 'read', 'report', 'mistakes', 'sim', 'stats', 'madh'];
     if (ok.indexOf(h[0]) < 0) return false;
+    if (h[0] === 'madh') {
+      idx().then(function () {
+        if (!window.HZ4) { H.app().innerHTML = '<p class="status bad">الملف hifz4.js مش محمّل.</p>'; return; }
+        if (h[1] === undefined || h[1] === '') window.HZ4.list(); else window.HZ4.one(h[1]);
+      });
+      return true;
+    }
     if (h[0] === 'report' || h[0] === 'mistakes' || h[0] === 'sim' || h[0] === 'stats') {
       idx().then(function () {
         if (!window.HZ3) { H.app().innerHTML = '<p class="status bad">الملف hifz3.js مش محمّل.</p>'; return; }
