@@ -117,15 +117,20 @@
     function draw(p) {
       p = Math.max(1, Math.min(604, p));
       var rg = pageRange(p);
+      var sc0 = prefs().script;
+      scriptData(sc0).then(function (MAP) {
       loadAyahs(rg).then(function (list) {
         if (!list.length) return;
         var h = '', lastS = 0;
         list.forEach(function (ay) {
           if (ay.s !== lastS) { h += '<div class="sband">سورة ' + esc(sname(ay.s)) + '</div>'; lastS = ay.s; }
-          var w = String(ay.u).split(/\s+/).filter(Boolean).map(esc).join(' ');
+          var raw = (MAP && MAP[ay.s] && MAP[ay.s][ay.a - 1]) ? MAP[ay.s][ay.a - 1] : ay.u;
+          var w = String(raw).split(/\s+/).filter(Boolean).map(esc).join(' ');
           h += '<span class="rdw">' + w + ' <span class="mark">' + ar(ay.a) + '</span></span> ';
         });
-        H.$('rdbody').innerHTML = h;
+        var rb = H.$('rdbody');
+        rb.className = 'rdbody' + (sc0 === 1 ? ' indo' : (sc0 === 2 ? ' trl' : ''));
+        rb.innerHTML = h;
         H.$('rdbody').scrollTop = 0;
         page = p; RDP = p;
         H.$('rdmid').textContent = 'ص ' + ar(p);
@@ -136,6 +141,7 @@
         var on = marks().indexOf(p) >= 0;
         H.$('rbm2').classList.toggle('on', on);
         H.$('rbmk').textContent = on ? 'علامة ✓' : 'علامة';
+      });
       });
     }
     H.$('rprev').onclick = function () { draw(page - 1); };
@@ -193,8 +199,17 @@
     { n: 'نسخ (خط الجهاز)', f: '"Noto Naskh Arabic",serif' }
   ];
   function prefs() {
-    var f = parseInt(LSG('hifz.font') || '0', 10), st = parseInt(LSG('hifz.style') || '0', 10), lh = parseInt(LSG('hifz.lh') || '1', 10);
-    return { font: (f >= 0 && f < FONTS.length) ? f : 0, style: st === 1 ? 1 : 0, lh: (lh >= 0 && lh <= 2) ? lh : 1 };
+    var f = parseInt(LSG('hifz.font') || '0', 10), st = parseInt(LSG('hifz.style') || '0', 10), lh = parseInt(LSG('hifz.lh') || '1', 10), sc = parseInt(LSG('hifz.script') || '0', 10);
+    return { font: (f >= 0 && f < FONTS.length) ? f : 0, style: st === 1 ? 1 : 0, lh: (lh >= 0 && lh <= 2) ? lh : 1, script: (sc === 1 || sc === 2) ? sc : 0 };
+  }
+  var SCRIPTS = [{ n: 'عثماني', d: 'خط المصحف المدني' }, { n: 'إندوپاك', d: 'الطريقة الهندية' }, { n: 'حروف لاتينية', d: 'نقل صوتي للقراءة' }];
+  var SCR = {};
+  function scriptData(k) {
+    if (!k) return Promise.resolve(null);
+    var f = k === 1 ? 'indo.json' : 'trl.json';
+    if (SCR[f]) return SCR[f];
+    SCR[f] = fetch(f).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { delete SCR[f]; return null; });
+    return SCR[f];
   }
   function applyPrefs() {
     var p = prefs(), r = document.documentElement;
@@ -220,6 +235,11 @@
         '<button class="opt sm' + (p.style === 0 ? ' on' : '') + '" data-s="0">صفحة مصحف</button>' +
         '<button class="opt sm' + (p.style === 1 ? ' on' : '') + '" data-s="1">سطور عادية</button>' +
       '</div>' +
+      '<div class="sect"><span>◆</span> نص المصحف</div>' +
+      '<div class="optlist" id="scopts">' + SCRIPTS.map(function (x, i) {
+        return '<button class="opt' + (i === p.script ? ' on' : '') + '" data-sc="' + i + '"><span class="optsample" style="font-size:' + (i === 2 ? '1rem' : '1.35rem') + '">' + (i === 0 ? 'بِسْمِ ٱللَّهِ' : (i === 1 ? 'بِسۡمِ اللّٰهِ' : 'Bismillaah')) + '</span><small>' + esc(x.n) + ' — ' + esc(x.d) + '</small></button>';
+      }).join('') + '</div>' +
+      '<p class="note" style="margin:6px 2px 0">الإندوپاك والحروف اللاتينية بيغيّروا شكل النص في المصحف بس. التسميع والمايك بيفضلوا على النص العثماني.</p>' +
       '<div class="sect"><span>◆</span> الصوت</div>' +
       '<button class="custom" id="snd2"><span class="stx"><b>أصوات اللمس</b><small id="snd2st">' + (Snd.muted() ? 'مقفولة' : 'مفتوحة') + '</small></span><span class="plus" id="snd2b">' + (Snd.muted() ? '✕' : '✓') + '</span></button>' +
       '<p class="note" style="margin-top:14px">الخطوط جوّه التطبيق نفسه، مش من الإنترنت. اختيارك بيتحفظ على الجهاز.</p>';
@@ -239,6 +259,12 @@
       b.onclick = function () {
         LSS('hifz.style', b.getAttribute('data-s')); applyPrefs();
         H.app().querySelectorAll('[data-s]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      };
+    });
+    H.app().querySelectorAll('[data-sc]').forEach(function (b) {
+      b.onclick = function () {
+        LSS('hifz.script', b.getAttribute('data-sc'));
+        H.app().querySelectorAll('[data-sc]').forEach(function (x) { x.classList.toggle('on', x === b); });
       };
     });
     H.$('snd2').onclick = function () {
@@ -278,6 +304,7 @@
       play: '<path d="M8 5l11 7-11 7z"/>',
       check: '<path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.6"/>',
       eye: '<path d="M12 5c5 0 9 4.5 9 7s-4 7-9 7-9-4.5-9-7 4-7 9-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>',
+      sim: '<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.4"/><path d="M15.4 15.4L21 21"/></g>',
       flag: '<path d="M6 3h12v18l-6-4-6 4z"/>',
       clock: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6l4 2" fill="none" stroke="currentColor" stroke-width="2"/>',
       list: '<path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h10v2H4z"/>',
@@ -330,6 +357,8 @@
     H.app().innerHTML =
       '<div class="mrows"><button class="mrow" id="mread"><span class="mri">' + ic('book', 18) + '</span><span class="stx"><b>المصحف للقراءة</b><small>٦٠٤ صفحة، تقليب وعلامة ومتابعة من آخر صفحة</small></span></button>' +
         '<button class="mrow" id="mset"><span class="mri">' + ic('clock', 18) + '</span><span class="stx"><b>الإعدادات والخط</b><small>خط المصحف، الحجم، الأصوات</small></span></button></div>' +
+      '<div class="mrow2"><button class="mrow sm" id="mmist"><span class="mri">' + ic('eye', 16) + '</span><span class="stx"><b>أخطائي والمتشابهات</b></span></button>' +
+        '<button class="mrow sm" id="mstats"><span class="mri">' + ic('list', 16) + '</span><span class="stx"><b>تقدمي والسجل</b></span></button></div>' +
       '<div class="setcard">' +
         '<button class="set" id="setq"><span class="sic o">' + ic('clock', 18) + '</span><span class="stx"><b>' + qsLbl(cfg.qs) + '</b><small>مدة الجلسة</small></span></button>' +
         '<button class="set" id="setp"><span class="sic b">' + ic('list', 18) + '</span><span class="stx"><b>' + perLbl(cfg.per) + '</b><small>طول السؤال</small></span></button>' +
@@ -367,6 +396,8 @@
     H.$('curchip').onclick = function () { location.hash = '#/wheel'; };
     H.$('mread').onclick = function () { location.hash = '#/read'; };
     H.$('mset').onclick = function () { location.hash = '#/settings'; };
+    H.$('mmist').onclick = function () { location.hash = '#/mistakes'; };
+    H.$('mstats').onclick = function () { location.hash = '#/stats'; };
     function startWith(id) {
       var all = rangesLoad(), r = all.filter(function (x) { return x.id === id; })[0];
       if (!r) return;
@@ -624,7 +655,7 @@
         for (var i2 = 0; i2 < rounds.length; i2 += k2) g2.push([].concat.apply([], rounds.slice(i2, i2 + k2)));
         rounds = g2;
       }
-      var R = { ri: 0, wi: 0, spoken: 0, missed: {}, extra: 0, flat: [], hinted: {}, revealed: false, rec: false, t0: Date.now(), paused: false, secs: 0 };
+      var R = { ri: 0, wi: 0, spoken: 0, missed: {}, extra: 0, flat: [], hinted: {}, revealed: false, rec: false, t0: Date.now(), paused: false, secs: 0, allMissed: [], extraAll: 0, wordsAll: 0 };
 
       app.innerHTML =
         '<div class="memtop"><span id="mround">الجولة: ١ من ١</span><span id="mpage">ص ٠</span></div>' +
@@ -732,6 +763,8 @@
         if (memLis) { try { memLis.stop('done'); } catch (e) {} memLis = null; }
         H.bump(1);
         var round = rounds[R.ri];
+        R.flat.forEach(function (w, i) { if (R.missed[i]) R.allMissed.push({ t: w.t, k: w.k, s: w.s, a: w.a, wi: i }); });
+        R.extraAll += R.extra; R.wordsAll += R.flat.length;
         H.logAdd(round[0].s, round[0].a, Object.keys(R.missed).length);
         window.__hifzRec = false;
         Snd.round();
@@ -740,7 +773,12 @@
         var hb = H.$('hintbar');
         if (hb) hb.textContent = 'أحسنت! خلصت الجولة ' + ar(R.ri + 1) + '.';
         if (R.ri + 1 < rounds.length) setTimeout(function () { R.ri++; turn(); }, 1100);
-        else setTimeout(function () { var hb2 = H.$('hintbar'); if (hb2) hb2.textContent = 'خلصت النطاق كله. بارك الله فيك.'; }, 900);
+        else setTimeout(function () {
+          var hb2 = H.$('hintbar'); if (hb2) hb2.textContent = 'خلصت النطاق كله. بارك الله فيك.';
+          if (window.HZ3) setTimeout(function () {
+            window.HZ3.finish({ words: R.wordsAll, missed: R.allMissed, extra: R.extraAll, secs: R.secs, range: rlabel(rg), rounds: rounds.length });
+          }, 900);
+        }, 600);
       }
       function turn() {
         pg.classList.add('flip');
@@ -853,8 +891,22 @@
     var ev = document.createEvent('Event'); ev.initEvent('hashchange', true, true); window.dispatchEvent(ev);
   }, 0);
 
+  window.HZPAGE = pageOf; window.HZORD = ord; window.HZIC = ic;
+  var _idx = idx; idx = function () { return _idx().then(function (v) { window.__HIDX = v; return v; }); };
+
   window.HZVIEW = function (h) {
-    if (h[0] !== 'test' && h[0] !== 'wheel' && h[0] !== 'mem' && h[0] !== 'settings' && h[0] !== 'read') return false;
+    var ok = ['test', 'wheel', 'mem', 'settings', 'read', 'report', 'mistakes', 'sim', 'stats'];
+    if (ok.indexOf(h[0]) < 0) return false;
+    if (h[0] === 'report' || h[0] === 'mistakes' || h[0] === 'sim' || h[0] === 'stats') {
+      idx().then(function () {
+        if (!window.HZ3) { H.app().innerHTML = '<p class="status bad">الملف hifz3.js مش محمّل.</p>'; return; }
+        if (h[0] === 'report') window.HZ3.report();
+        else if (h[0] === 'mistakes') window.HZ3.mistakes();
+        else if (h[0] === 'sim') window.HZ3.sim(h[1]);
+        else window.HZ3.stats();
+      });
+      return true;
+    }
     idx().then(function () {
       if (h[0] === 'read') viewRead(+h[1] || 0);
       else if (h[0] === 'settings') viewSettings();

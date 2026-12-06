@@ -207,10 +207,48 @@ button.b{display:inline-flex;align-items:center;justify-content:center;gap:2px}
 .dock{background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(28,35,33,.06);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .startbig{width:58px;height:58px}
 .curchip{padding:9px 15px;font-size:.88rem}
-.sugcard{min-height:150px}
-.sect{margin:10px 2px 4px}
-.svd{padding:6px 10px}
+.sugcard{min-height:122px}
+.sect{margin:6px 2px 4px}
+.svd{padding:5px 10px}
 .mrow{padding:10px 12px}
-.custom{padding:10px 12px;margin-top:8px}
+.custom{padding:9px 12px;margin-top:6px}
 /* المصحف: مسافة وتلاشي أسفل النص قبل الشريط */
 .rdbody{padding-bottom:34px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 80px),rgba(0,0,0,.42) calc(100% - 34px),rgba(0,0,0,0) calc(100% - 10px));mask-image:linear-gradient(180deg,#000 calc(100% - 80px),rgba(0,0,0,.42) calc(100% - 34px),rgba(0,0,0,0) calc(100% - 10px))}
+
+/* ===== تقرير الجلسة والأخطاء والمتشابهات ===== */
+.mrow2{display:flex;gap:8px;margin-top:6px}
+.mrow2 .mrow{flex:1;padding:8px 10px}
+.mrow.sm .stx b{font-size:.88rem}
+.mrow.sm .mri{width:28px;height:28px}
+.rephero{background:linear-gradient(160deg,#0f5c4d,#137a66);color:#fff;border-radius:18px;padding:16px;text-align:center;margin-bottom:10px}
+.rephero.mid{background:linear-gradient(160deg,#7a5b13,#a67c1f)}
+.rephero.low{background:linear-gradient(160deg,#7a1f1f,#a83232)}
+.repbig{font-size:2.4rem;font-weight:700;line-height:1.1}
+.replbl{font-size:.95rem;opacity:.9}
+.repsub{font-size:.8rem;opacity:.85;margin-top:6px}
+.repgrid{display:flex;gap:8px}
+.repcell{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.repcell b{display:block;font-size:1.25rem;color:var(--g)}
+.repcell b.bad{color:#b3261e}
+.repcell small{color:var(--mut);font-size:.72rem}
+.repacts{display:flex;gap:8px;margin-top:14px}
+.qtext{font-family:var(--qfont);font-size:1.15rem;line-height:2;margin-top:8px}
+.simw{color:#0f5c4d;background:#e7f3ef;border-radius:5px;padding:0 2px}
+.simc{cursor:pointer}
+/* خريطة السنة */
+.hm{display:flex;gap:1px;direction:ltr;margin:8px 0;overflow:hidden}
+.hmc{display:flex;flex-direction:column;gap:1px}
+.hmd{width:5px;height:5px;border-radius:1.5px;background:#ece9e0;display:block}
+.hmd.l1{background:#bfe3d6}.hmd.l2{background:#7cc9b1}.hmd.l3{background:#2f9c7c}.hmd.l4{background:#0f5c4d}
+.hmleg{display:flex;gap:3px;align-items:center;justify-content:flex-start;direction:ltr}
+
+.mbars{display:flex;align-items:flex-end;gap:8px;margin:10px 0 4px;height:86px}
+.mbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
+.mbar i{display:block;width:100%;background:var(--g);border-radius:6px 6px 2px 2px;min-height:3px}
+.mbar small{font-size:.62rem;color:var(--mut);line-height:1}
+.mbar .mv{font-size:.62rem;color:var(--g);font-weight:700}
+
+/* نصوص المصحف البديلة */
+.rdbody.indo{font-family:"Scheherazade New","Noto Naskh Arabic",serif;line-height:2.4}
+.rdbody.trl{font-family:"Segoe UI",system-ui,sans-serif;font-size:1rem;line-height:2;direction:ltr;text-align:center}
+.rdbody.trl .rdw{display:block;margin-bottom:6px}

@@ -823,5 +823,5 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:' && location.host.indexOf('appassets') < 0) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
   route();
-  window.HZ = { getSurah: getSurah, getIndex: getIndex, Match: window.Match, Listener: Listener, SR: SR, ar: ar, esc: esc, el: el, head: head, app: function () { return app; }, titleEl: titleEl, state: state, save: save, bump: bump, streakN: streakN, goalN: goalN, daysLoad: daysLoad, weakLoad: weakLoad, weakSave: weakSave, wlist: wlist, wordsHtml: wordsHtml, findAyahs: findAyahs, micMsg: micMsg, LSG: LSG, LSS: LSS, logAdd: logAdd, logLoad: logLoad, tabsHtml: tabsHtml, bindTabs: bindTabs, $: $ };
+  window.HZ = { getSurah: getSurah, getIndex: getIndex, Match: window.Match, Listener: Listener, SR: SR, ar: ar, esc: esc, el: el, head: head, app: function () { return app; }, titleEl: titleEl, state: state, save: save, bump: bump, streakN: streakN, goalN: goalN, daysLoad: daysLoad, weakLoad: weakLoad, weakSave: weakSave, wlist: wlist, wordsHtml: wordsHtml, findAyahs: findAyahs, micMsg: micMsg, LSG: LSG, LSS: LSS, logAdd: logAdd, logLoad: logLoad, allAyahs: allAyahs, tabsHtml: tabsHtml, bindTabs: bindTabs, $: $ };
 })();
